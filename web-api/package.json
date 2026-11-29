@@ -9,7 +9,8 @@
     "test": "vitest run",
     "create-user": "node src/scripts/create-user.js",
     "claim-legacy": "node src/scripts/claim-legacy.js",
-    "create-invite": "node src/scripts/create-invite.js"
+    "create-invite": "node src/scripts/create-invite.js",
+    "attack": "node scripts/attack.mjs"    
   },
   "engines": { "node": ">=20" },
   "dependencies": {

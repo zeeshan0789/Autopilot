@@ -1,6 +1,9 @@
 ﻿import asyncio
 import logging
 from contextlib import asynccontextmanager
+from app.core.auth_throttle import AuthFailureMiddleware
+from app.core.body_limit import BodyLimitMiddleware
+from app.settings import MAX_BODY_BYTES
 
 from fastapi import FastAPI
 
@@ -51,6 +54,9 @@ async def lifespan(app: FastAPI):
                 logger.warning("Learned router unavailable: model '%s' uses the rule policy", ml_runtime.settings.alias)
 
 app = FastAPI(title="Autopilot Gateway", lifespan=lifespan)
+# The last one added is the outermost: the body limit is checked first
+app.add_middleware(AuthFailureMiddleware)
+app.add_middleware(BodyLimitMiddleware, max_bytes=MAX_BODY_BYTES)
 
 app.include_router(chat_router)
 

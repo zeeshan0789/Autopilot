@@ -63,3 +63,10 @@ class DisabledMlRuntime:
 @pytest.fixture(autouse=True)
 def ml_router_off(monkeypatch):
     monkeypatch.setattr("app.api.chat.ml_runtime", DisabledMlRuntime())
+
+@pytest.fixture(autouse=True)
+def auth_throttle_off(monkeypatch):
+    """The brake on wrong keys uses Redis and remembers addresses: tests that send wrong keys must not leave a memory behind."""
+    from app.core.auth_throttle import auth_throttle
+
+    monkeypatch.setattr(auth_throttle, "enabled", False)    
