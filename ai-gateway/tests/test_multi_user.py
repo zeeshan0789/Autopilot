@@ -99,7 +99,7 @@ def test_max_tokens_above_the_cap_of_the_account_is_refused(quota, traces):
     assert refused.status_code == 400 and "100" in refused.json()["detail"]
     assert traces[0].status == "error" and traces[0].http_status == 400
     assert post("ap-a", max_tokens=100).status_code == 200
-    assert post("ap-old", max_tokens=100000).status_code == 200  # a key without an owner has no cap
+    assert post("ap-old", max_tokens=8000).status_code == 200  # a key without an owner has no account cap, only the limit of the service
 
 
 # ---------- A prompt belongs to its owner ----------

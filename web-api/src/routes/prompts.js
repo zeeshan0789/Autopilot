@@ -70,10 +70,10 @@ export function promptsRoutes({ db, config }) {
         `insert into prompt_versions (prompt_id, version, system_prompt, user_template, weight, notes)
          select p.id,
                 coalesce((select max(version) from prompt_versions where prompt_id = p.id), 0) + 1,
-                $3, $4, $5, $6
+                $3::text, $4::text, $5::int, $6::text
          from prompts p
          where p.name = $1 and p.user_id = $2
-           and (select count(*) from prompt_versions where prompt_id = p.id) < $7
+           and (select count(*) from prompt_versions where prompt_id = p.id) < $7::int
          returning version, system_prompt, user_template, weight, notes, created_at`,
         [
           req.params.name,

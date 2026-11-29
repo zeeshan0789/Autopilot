@@ -22,6 +22,7 @@ from app.core.tracing import TraceData, schedule_trace
 from app.providers.base import ProviderRateLimitError
 from app.providers.registry import registry
 from app.schemas.openai import ChatCompletionRequest, ChatCompletionResponse
+from app.core.limits import enforce_request_limits
 
 logger = logging.getLogger("autopilot.chat")
 
@@ -94,11 +95,7 @@ async def chat_completions(
                 detail="stream=true is not supported yet"
             )
 
-        if api_key.max_tokens_cap and request.max_tokens and request.max_tokens > api_key.max_tokens_cap:
-            raise HTTPException(
-                status_code=400,
-                detail=f"max_tokens is above the limit of this account ({api_key.max_tokens_cap})",
-            )
+        enforce_request_limits(request, api_key)
 
 
         # A request can ask for a managed prompt (versioned, with an A/B traffic split)
