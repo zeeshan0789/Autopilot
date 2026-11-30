@@ -7,6 +7,7 @@ import { DemoContext } from "./demoContext.js";
 import Keys from "./Keys.jsx";
 import Layout from "./Layout.jsx";
 import Login from "./Login.jsx";
+import { DEMO_ONLY, REPO_URL } from "./mode.js";
 import Overview from "./Overview.jsx";
 import Prompts from "./Prompts.jsx";
 import Signup from "./Signup.jsx";
@@ -83,19 +84,60 @@ function DemoShell() {
   );
 }
 
+// Shown on the published static site, where login and signup cannot work because no server runs behind it
+function DemoOnlyNotice() {
+  return (
+    <div className="flex min-h-screen items-center justify-center p-6">
+      <div className="max-w-md animate-rise space-y-4">
+        <h1 className="text-3xl font-semibold text-slate-900">This is a demo site</h1>
+        <p className="text-sm text-slate-600">
+          Accounts, API keys and the gateway need servers, and none run behind this free page. What you can open here is the whole dashboard with sample data.
+        </p>
+        <div className="flex flex-wrap gap-3">
+          <Link to="/demo" className="rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-medium text-on-accent shadow-sm transition hover:bg-indigo-500">
+            Open the demo
+          </Link>
+          <a
+            href={REPO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-100"
+          >
+            See the code and run it yourself
+          </a>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const demoRoutes = (
+  <Route path="/demo" element={<DemoShell />}>
+    <Route index element={<Overview />} />
+    <Route path="traces" element={<Traces />} />
+    <Route path="prompts" element={<Prompts />} />
+    <Route path="keys" element={<Keys />} />
+    <Route path="*" element={<Navigate to="/demo" replace />} />
+  </Route>
+);
+
 export default function App() {
+  if (DEMO_ONLY) {
+    return (
+      <Routes>
+        {demoRoutes}
+        <Route path="/login" element={<DemoOnlyNotice />} />
+        <Route path="/signup" element={<DemoOnlyNotice />} />
+        <Route path="*" element={<Navigate to="/demo" replace />} />
+      </Routes>
+    );
+  }
+
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
       <Route path="/signup" element={<Signup />} />
-
-      <Route path="/demo" element={<DemoShell />}>
-        <Route index element={<Overview />} />
-        <Route path="traces" element={<Traces />} />
-        <Route path="prompts" element={<Prompts />} />
-        <Route path="keys" element={<Keys />} />
-        <Route path="*" element={<Navigate to="/demo" replace />} />
-      </Route>
+      {demoRoutes}
 
       <Route
         element={

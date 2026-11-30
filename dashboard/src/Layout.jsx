@@ -4,6 +4,7 @@ import { useAuth } from "./auth.jsx";
 import { useIsDemo } from "./demoContext.js";
 import { int } from "./format.js";
 import { Icon, Logo } from "./icons.jsx";
+import { DEMO_ONLY, REPO_URL } from "./mode.js";
 import { useTheme } from "./theme.jsx";
 import { useSignupMode } from "./useSignupMode.js";
 
@@ -26,7 +27,7 @@ function SidebarContent() {
   const demo = useIsDemo();
   const navigate = useNavigate();
   const { dark, toggle } = useTheme();
-  const signupMode = useSignupMode();  
+  const signupMode = useSignupMode();
   const base = demo ? "/demo" : "";
 
   return (
@@ -84,9 +85,20 @@ function SidebarContent() {
             {dark ? "Light" : "Dark"}
           </button>
           {demo ? (
-            <button onClick={() => navigate("/signup")} className="ml-auto rounded-lg px-2 py-1.5 font-medium text-indigo-600 transition hover:bg-indigo-50">
-              Create account
-            </button>
+            DEMO_ONLY ? (
+              <a
+                href={REPO_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ml-auto rounded-lg px-2 py-1.5 font-medium text-indigo-600 transition hover:bg-indigo-50"
+              >
+                View the code
+              </a>
+            ) : (
+              <button onClick={() => navigate("/signup")} className="ml-auto rounded-lg px-2 py-1.5 font-medium text-indigo-600 transition hover:bg-indigo-50">
+                Create account
+              </button>
+            )
           ) : (
             <button onClick={logout} className="ml-auto flex items-center gap-2 rounded-lg px-2 py-1.5 transition hover:bg-slate-100 hover:text-slate-800">
               <Icon name="logout" className="h-4 w-4" />
@@ -102,10 +114,20 @@ function SidebarContent() {
 function DemoBanner() {
   return (
     <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-indigo-50 px-4 py-3 text-sm text-indigo-700">
-      <span>You are looking at a demo with sample data. Nothing you do here is saved.</span>
-      <Link to="/signup" className="font-semibold underline underline-offset-2">
-        Create a free account
-      </Link>
+      <span>
+        {DEMO_ONLY
+          ? "This is a demo with sample data. The servers behind it are switched off to keep the project free."
+          : "You are looking at a demo with sample data. Nothing you do here is saved."}
+      </span>
+      {DEMO_ONLY ? (
+        <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-2">
+          See the code
+        </a>
+      ) : (
+        <Link to="/signup" className="font-semibold underline underline-offset-2">
+          Create a free account
+        </Link>
+      )}
     </div>
   );
 }
