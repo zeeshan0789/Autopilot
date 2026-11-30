@@ -24,7 +24,7 @@ export function CopyButton({ text, label = "Copy" }) {
 export function Snippet({ text }) {
   return (
     <div className="relative">
-      <pre className="overflow-x-auto rounded-lg bg-slate-900 p-3 pr-20 text-xs text-slate-100">{text}</pre>
+      <pre className="overflow-x-auto rounded-xl bg-code p-3 pr-20 text-xs text-code-text">{text}</pre>
       <div className="absolute right-2 top-2">
         <CopyButton text={text} />
       </div>

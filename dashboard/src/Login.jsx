@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { api } from "./api.js";
 import { useAuth } from "./auth.jsx";
+import { AuthShell, PasswordField } from "./AuthShell.jsx";
 import { Button, ErrorBox, inputClass } from "./components.jsx";
 
 export default function Login() {
@@ -36,33 +37,31 @@ export default function Login() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center p-6">
-      <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div>
-          <h1 className="text-xl font-bold text-slate-900">Autopilot</h1>
-          <p className="text-sm text-slate-500">Sign in to the dashboard</p>
-        </div>
-        <label className="block text-xs text-slate-600">
-          Email
-          <input className={`${inputClass} mt-1`} type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus />
-        </label>
-        <label className="block text-xs text-slate-600">
-          Password
-          <input className={`${inputClass} mt-1`} type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
-        </label>
-        <ErrorBox error={error} />
-        <Button type="submit" disabled={busy} className="w-full">
-          {busy ? "Signing in..." : "Sign in"}
-        </Button>
-        {signupMode !== "closed" && (
-          <p className="text-center text-xs text-slate-500">
-            No account yet?{" "}
-            <Link to="/signup" className="text-indigo-600 hover:underline">
-              Create one
+    <AuthShell
+      title="Welcome back"
+      subtitle="Sign in to see your requests, keys and prompts."
+      footer={
+        signupMode !== "closed" && (
+          <p className="mt-4 text-center text-sm text-slate-500">
+            New here?{" "}
+            <Link to="/signup" className="font-medium text-indigo-600 hover:underline">
+              Create an account
             </Link>
           </p>
-        )}
+        )
+      }
+    >
+      <form onSubmit={submit} className="space-y-4">
+        <label className="block text-xs text-slate-600">
+          Email
+          <input className={`${inputClass} mt-1`} type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required autoFocus />
+        </label>
+        <PasswordField value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
+        <ErrorBox error={error} />
+        <Button type="submit" disabled={busy} className="w-full py-2">
+          {busy ? "Signing in..." : "Sign in"}
+        </Button>
       </form>
-    </div>
+    </AuthShell>
   );
 }

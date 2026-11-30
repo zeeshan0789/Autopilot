@@ -1,47 +1,64 @@
-import { useState } from "react";
 import { api } from "../api.js";
 import { Badge, Button, Card, ErrorBox, Loading } from "../components.jsx";
+import { useDialog, useToast } from "../feedback.jsx";
 import { int } from "../format.js";
 import { useFetch } from "../useFetch.js";
 
 export default function Users() {
   const users = useFetch("/api/admin/users");
-  const [error, setError] = useState(null);
+  const toast = useToast();
+  const dialog = useDialog();
 
-  async function change(target, changes) {
-    setError(null);
+  async function change(target, changes, message) {
     try {
       await api(`/api/admin/users/${target.id}`, { method: "PATCH", body: changes });
+      toast.success(message);
       users.reload();
     } catch (e) {
-      setError(e);
+      toast.error(e);
     }
   }
 
-  function toggle(target) {
+  async function toggle(target) {
     const next = target.status === "active" ? "suspended" : "active";
-    if (next === "suspended" && !window.confirm(`Suspend ${target.email}? Their login and all their keys stop working at once.`)) return;
-    change(target, { status: next });
+    if (next === "suspended") {
+      const ok = await dialog.confirm({
+        title: `Suspend ${target.email}?`,
+        message: "Their login and all their keys stop working at once.",
+        confirmLabel: "Suspend",
+        danger: true,
+      });
+      if (!ok) return;
+    }
+    await change(target, { status: next }, next === "suspended" ? `${target.email} is suspended` : `${target.email} is active again`);
   }
 
-  function setLimit(target, field, label) {
-    const answer = window.prompt(`${label} for ${target.email}`, String(target[field]));
+  async function setLimit(target, field, label) {
+    const answer = await dialog.ask({
+      title: label,
+      message: `For ${target.email}`,
+      defaultValue: String(target[field]),
+      type: "number",
+      confirmLabel: "Save",
+    });
     if (answer === null) return;
     const value = Number(answer);
     if (!Number.isInteger(value) || value < 0) {
-      setError(new Error("Enter a whole number."));
+      toast.error("Enter a whole number.");
       return;
     }
-    change(target, { [field]: value });
+    await change(target, { [field]: value }, "Saved");
   }
 
   return (
     <>
-      <h1 className="text-xl font-bold text-slate-900">Users</h1>
-      <p className="text-sm text-slate-600">
-        People who signed up are members. The role of an account cannot be changed here: administrators are created with the command line.
-      </p>
-      <ErrorBox error={error ?? users.error} />
+      <div>
+        <h1 className="text-3xl font-semibold text-slate-900">Users</h1>
+        <p className="mt-1 text-sm text-slate-600">
+          People who sign up are members. The role of an account cannot be changed here: administrators are created with the command line.
+        </p>
+      </div>
+      <ErrorBox error={users.error} />
       {users.loading && !users.data && <Loading />}
 
       {users.data && (
@@ -59,8 +76,8 @@ export default function Users() {
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {users.data.users.map((u) => (
-                  <tr key={u.id}>
-                    <td className="px-2 py-2 font-medium">{u.email}</td>
+                  <tr key={u.id} className="transition hover:bg-slate-50">
+                    <td className="px-2 py-2 font-medium text-slate-900">{u.email}</td>
                     <td className="px-2 py-2">{u.role === "admin" ? <Badge tone="indigo">admin</Badge> : <Badge>member</Badge>}</td>
                     <td className="px-2 py-2">{u.status === "active" ? <Badge tone="green">active</Badge> : <Badge tone="red">suspended</Badge>}</td>
                     <td className="px-2 py-2">{u.role === "admin" ? "no limit" : int(u.daily_request_limit)}</td>
