@@ -1,0 +1,1 @@
+import{j as t,O as r}from"./index-DGx6sS_a.js";import"./react-DHV3iYF2.js";import"./charts-CdQR27JV.js";function i(){return t.jsx(r,{base:"/api/admin/stats",title:"Platform overview",scope:"platform"})}export{i as default};

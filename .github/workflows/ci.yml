@@ -75,7 +75,14 @@ jobs:
       - run: npm test
       - run: npm run build
       - name: No secret in the files that every visitor downloads
-        run: npm run check:secrets
+        run: 
+      - name: The demo only build (the one that is published as a free static site)
+        run: |
+          VITE_DEMO_ONLY=true npm run build
+          test -f dist/_headers
+          test -f dist/_redirects
+          test -f dist/theme-init.js
+          npm run check:secrets
 
   secrets:
     runs-on: ubuntu-latest
