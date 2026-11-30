@@ -121,7 +121,10 @@ const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const git = (...args) => execFileSync("git", args, { cwd: repo, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
 try {
   record(".env in git history", "no .env file was ever committed", git("log", "--all", "--oneline", "--", "*.env") === "");
-  record(".env in git history", "no Groq key (gsk_) was ever committed", git("log", "--all", "--oneline", "-Sgsk_") === "");
+  // -G with a pattern that looks like a real key (gsk_ followed by 20 or more letters or digits). The plain text "gsk_"
+  // also appears in the source of the scanners themselves, so searching for it alone finds the commit that added them.
+  const leaked = git("log", "--all", "--oneline", "-Ggsk_[A-Za-z0-9]{20,}");
+  record(".env in git history", "no Groq key (gsk_...) was ever committed", leaked === "", leaked.split("\n")[0]);
   const tracked = git("ls-files").split("\n").filter((f) => /(^|\/)\.env$|api_keys\.json$/.test(f));
   record(".env in git history", "no secret file is tracked now", tracked.length === 0, tracked.join(", "));
 } catch {

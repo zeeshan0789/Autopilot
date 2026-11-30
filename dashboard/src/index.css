@@ -2,6 +2,158 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  @apply bg-slate-50 text-slate-800;
+/* Colours are RGB triplets, so that Tailwind can add transparency (bg-white/90) */
+:root {
+  --slate-50: 250 247 242;
+  --slate-100: 242 237 228;
+  --slate-200: 230 223 211;
+  --slate-300: 211 202 187;
+  --slate-400: 168 159 143;
+  --slate-500: 125 116 102;
+  --slate-600: 94 86 73;
+  --slate-700: 70 63 53;
+  --slate-800: 47 42 35;
+  --slate-900: 31 27 22;
+
+  --accent-50: 234 245 243;
+  --accent-100: 210 234 230;
+  --accent-200: 166 213 206;
+  --accent-300: 116 189 179;
+  --accent-400: 63 160 147;
+  --accent-500: 31 133 121;
+  --accent-600: 20 106 96;
+  --accent-700: 16 85 77;
+  --accent-800: 14 67 62;
+  --accent-900: 11 52 48;
+
+  --card: 255 253 249;
+  --on-accent: 255 255 255;
+  --code-bg: 31 27 22;
+  --code-text: 244 239 230;
+  --shadow: 60 40 20;
+  color-scheme: light;
+}
+
+.dark {
+  --slate-50: 21 18 15;
+  --slate-100: 29 25 21;
+  --slate-200: 42 37 31;
+  --slate-300: 58 52 43;
+  --slate-400: 111 103 90;
+  --slate-500: 154 145 131;
+  --slate-600: 183 175 161;
+  --slate-700: 209 202 188;
+  --slate-800: 230 224 212;
+  --slate-900: 244 239 230;
+
+  --accent-50: 15 42 39;
+  --accent-100: 18 55 51;
+  --accent-200: 26 77 71;
+  --accent-300: 35 102 94;
+  --accent-400: 63 160 147;
+  --accent-500: 77 181 168;
+  --accent-600: 92 196 183;
+  --accent-700: 126 214 203;
+  --accent-800: 166 230 222;
+  --accent-900: 207 243 238;
+
+  --card: 29 25 21;
+  --on-accent: 11 31 29;
+  --code-bg: 15 13 11;
+  --code-text: 230 224 212;
+  --shadow: 0 0 0;
+  color-scheme: dark;
+}
+
+@layer base {
+  body {
+    @apply bg-slate-50 font-sans text-slate-800 antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-serif;
+  }
+  ::selection {
+    background: rgb(var(--accent-300) / 0.45);
+  }
+}
+
+/* Motion. "backwards" fill: the element starts hidden during a delay and is normal afterwards,
+   so that hover effects still work once the entrance is over. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+.animate-rise {
+  animation: rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+.animate-pop {
+  animation: pop 0.22s ease-out backwards;
+}
+.animate-fade {
+  animation: fade 0.25s ease-out backwards;
+}
+.lift {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.lift:hover {
+  transform: translateY(-2px);
+}
+.skeleton {
+  border-radius: 0.75rem;
+  background-image: linear-gradient(
+    90deg,
+    rgb(var(--slate-100)) 30%,
+    rgb(var(--slate-200)) 50%,
+    rgb(var(--slate-100)) 70%
+  );
+  background-size: 300% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .skeleton {
+    animation: none;
+  }
 }
