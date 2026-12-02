@@ -9,10 +9,23 @@ from redis.exceptions import RedisError
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import JSONResponse
 
-from app.settings import AUTH_FAILURES_MAX, AUTH_FAILURES_WINDOW_SECONDS, REDIS_URL
+from app.settings import AUTH_FAILURES_MAX, AUTH_FAILURES_WINDOW_SECONDS, REDIS_URL, TRUSTED_PROXY_HOPS
 
 logger = logging.getLogger("autopilot.auth_throttle")
 
+
+def client_ip(request, hops: int = 0) -> str:
+    """The address of the client. Each of the `hops` trusted proxies adds the address it saw to the end of
+    X-Forwarded-For, so the entry that many places from the right is the real client. Entries further to the
+    left were written by the client itself and are never trusted."""
+    peer = request.client.host if request.client else "unknown"
+    if hops <= 0:
+        return peer
+    header = request.headers.get("x-forwarded-for", "")
+    entries = [part.strip() for part in header.split(",") if part.strip()]
+    if len(entries) < hops:
+        return peer
+    return entries[-hops]
 
 class AuthThrottle:
     def __init__(self, client, max_failures: int = AUTH_FAILURES_MAX, window_seconds: int = AUTH_FAILURES_WINDOW_SECONDS, enabled: bool = True):
@@ -57,7 +70,7 @@ class AuthFailureMiddleware(BaseHTTPMiddleware):
         if not request.url.path.startswith("/v1/"):
             return await call_next(request)
 
-        ip = request.client.host if request.client else "unknown"
+        ip = client_ip(request, TRUSTED_PROXY_HOPS)
         wait = await auth_throttle.blocked_for(ip)
         if wait:
             return JSONResponse(
