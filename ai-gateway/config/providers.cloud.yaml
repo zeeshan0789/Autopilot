@@ -1,0 +1,16 @@
+# Providers of the free cloud deployment. There is no local Ollama there, so only Groq (and the mock model).
+# A fallback to a model that nobody serves is skipped by the gateway, so the chains below only name served models.
+providers:
+  - name: mock
+    type: mock
+    models: ["mock"]
+
+  - name: groq
+    type: openai_compat
+    base_url: https://api.groq.com/openai/v1
+    api_key_env: GROQ_API_KEY
+    models: ["openai/gpt-oss-20b", "openai/gpt-oss-120b"]
+    timeout: 30
+
+fallbacks:
+  "openai/gpt-oss-120b": ["openai/gpt-oss-20b"]

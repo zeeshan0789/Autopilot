@@ -71,3 +71,7 @@ MAX_TOKENS_HARD_CAP = int(os.environ.get("MAX_TOKENS_HARD_CAP", "8192"))
 # After this many wrong API keys from one address in the window, that address gets 429 for a while
 AUTH_FAILURES_MAX = int(os.environ.get("AUTH_FAILURES_MAX", "20"))
 AUTH_FAILURES_WINDOW_SECONDS = int(os.environ.get("AUTH_FAILURES_WINDOW_SECONDS", "600"))
+
+# How many reverse proxies stand in front of the gateway (0 when none). It decides which address counts
+# as the address of the client in X-Forwarded-For, and so how the brake on wrong API keys works.
+TRUSTED_PROXY_HOPS = int(os.environ.get("TRUSTED_PROXY_HOPS", "0"))
