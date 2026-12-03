@@ -16,15 +16,15 @@ from app.mlrouter.features import extract_features
 from app.mlrouter.model import RouterModel
 from app.schemas.openai import ChatCompletionRequest
 
-TAU_GRID = [round(0.50 + 0.01 * i, 2) for i in range(50)]  # 0.50 up to 0.99
+TAU_GRID = [round(0.50 + 0.01 * i, 2) for i in range(50)]
 
 
 @dataclass
 class Dataset:
     cases: list
     X: np.ndarray
-    passed: dict  # model -> 0/1 per case
-    costs: dict  # model -> estimated cost per case
+    passed: dict
+    costs: dict
 
     def __len__(self) -> int:
         return len(self.cases)
@@ -54,7 +54,7 @@ def build_dataset(cases: list[EvalCase], outcomes: dict, models: list[str]) -> D
     return Dataset(complete, X, passed, costs)
 
 
-# ---------- Cross validation ----------
+
 
 
 def make_folds(labels, k: int = 5, seed: int = 1) -> np.ndarray:
@@ -111,7 +111,7 @@ def apply_pca(matrix, mean, components) -> np.ndarray:
     return (np.asarray(matrix, dtype=float) - mean) @ components.T
 
 
-# ---------- Policies ----------
+
 
 
 def choose_models(probs: dict, order: list[str], tau: float) -> list[str]:
@@ -174,7 +174,7 @@ def select_tau(probs: dict, dataset: Dataset, order: list[str], baseline_model: 
     return None if best is None else best[0]
 
 
-# ---------- Numbers ----------
+
 
 
 def roc_auc(labels, scores):

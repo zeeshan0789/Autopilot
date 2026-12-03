@@ -119,7 +119,7 @@ def evaluate(scored: list[ScoredPair], threshold: float, use_guard: bool = True)
 
 
 def default_thresholds() -> list[float]:
-    return [round(0.50 + 0.01 * i, 2) for i in range(50)]  # 0.50 up to 0.99
+    return [round(0.50 + 0.01 * i, 2) for i in range(50)]
 
 
 def sweep(scored: list[ScoredPair], thresholds, use_guard: bool = True) -> list[Outcome]:
@@ -166,7 +166,7 @@ def missed_pairs(scored: list[ScoredPair], threshold: float, use_guard: bool = T
 class CategoryStats:
     category: str
     pairs: int
-    reusable: int  # how many of the pairs are labeled reusable
+    reusable: int
     min_similarity: float
     median_similarity: float
     max_similarity: float

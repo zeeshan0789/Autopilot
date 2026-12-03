@@ -74,7 +74,7 @@ describe("signup", () => {
     const [insert] = callsMatching(db, /insert into users/);
     expect(insert.text).toContain("'member'");
     expect(insert.params[0]).toBe("new@example.com");
-    expect(insert.params[1]).not.toBe("a-long-password"); // only a hash is stored
+    expect(insert.params[1]).not.toBe("a-long-password");
     expect(insert.params.slice(2)).toEqual([config.newUserDailyLimit, config.newUserMaxTokens]);
     expect(callsMatching(db, /update invites set used_by/)[0].params).toEqual([9, 5]);
     expect(callsMatching(db, /update invites set used_at/)[0].params).toEqual([hashInviteCode("inv-abc")]);
@@ -96,7 +96,7 @@ describe("signup", () => {
     expect(callsMatching(db, /insert into users/)[0].params.slice(2)).toEqual([7, config.newUserMaxTokens]);
   });
 
-    // The duplicate assertions here were outside an it() test and are covered above.
+
 
 
 
@@ -210,7 +210,7 @@ describe("api keys", () => {
   });
 
   it("answers 404 for the key of someone else, and the query is limited to the owner", async () => {
-    const { app, db } = makeApp(); // no row matches: the key does not belong to this user
+    const { app, db } = makeApp();
     const res = await request(app).post("/api/keys/1/revoke").set(auth(BOB));
     expect(res.status).toBe(404);
     const [revoke] = callsMatching(db, /update api_keys set active = false/);
@@ -253,7 +253,7 @@ describe("prompts", () => {
   });
 
   it("looks for a version's prompt among the prompts of the user only", async () => {
-    const { app, db } = makeApp(); // nothing found
+    const { app, db } = makeApp();
     const res = await request(app).post("/api/prompts/qa/versions").set(auth(ALICE)).send({ system_prompt: "hi" });
     expect(res.status).toBe(404);
     expect(callsMatching(db, /insert into prompt_versions/)[0].params.slice(0, 2)).toEqual(["qa", ALICE]);
@@ -344,7 +344,7 @@ describe("admin", () => {
   });
 
   it("answers 404 for an account that is not a member (admins are managed with the command line)", async () => {
-    const { app } = makeApp(); // the update finds no member with this id
+    const { app } = makeApp();
     expect((await request(app).patch("/api/admin/users/99").set(auth(ADMIN)).send({ status: "suspended" })).status).toBe(404);
   });
 
@@ -368,7 +368,7 @@ describe("admin", () => {
   it("shows the numbers of the whole platform to an admin only", async () => {
     const { app, db } = makeApp();
     await request(app).get("/api/admin/stats/overview?hours=24").set(auth(ADMIN));
-    // the overview query finds no row in this fake database, which is fine: only the parameters matter here
+
     expect(callsMatching(db, /from traces/)[0].params).toEqual([24, null]);
   });
 });

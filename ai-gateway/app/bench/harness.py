@@ -38,9 +38,9 @@ MODES = ("direct", "autopilot", "autopilot_no_guard", "autopilot_strict")
 @dataclass
 class BenchConfig:
     model: str = "openai/gpt-oss-20b"
-    delay_seconds: float = 2.0  # pause after every real provider call (free tier limits)
-    outage_from: float = 0.3  # the outage covers this share of the workload...
-    outage_to: float = 0.6  # ...up to this one
+    delay_seconds: float = 2.0
+    outage_from: float = 0.3
+    outage_to: float = 0.6
 
     def outage_window(self, total: int) -> tuple:
         return int(total * self.outage_from), int(total * self.outage_to)

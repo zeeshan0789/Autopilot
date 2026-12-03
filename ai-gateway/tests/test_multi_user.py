@@ -13,7 +13,7 @@ client = TestClient(app)
 
 A = ApiKeyInfo(key_id="aaaaaaaa", name="a", rate_limit_per_min=60, user_id=1, daily_request_limit=2, max_tokens_cap=100)
 B = ApiKeyInfo(key_id="bbbbbbbb", name="b", rate_limit_per_min=60, user_id=2, daily_request_limit=2, max_tokens_cap=100)
-LEGACY = ApiKeyInfo(key_id="cccccccc", name="old", rate_limit_per_min=60)  # no owner, no quota, no cap
+LEGACY = ApiKeyInfo(key_id="cccccccc", name="old", rate_limit_per_min=60)
 
 
 class FakeKeys:
@@ -57,7 +57,7 @@ def post(key, text="hello", **extra):
     return client.post("/v1/chat/completions", json=body, headers={"Authorization": f"Bearer {key}"})
 
 
-# ---------- Whose request it was ----------
+
 
 
 def test_the_trace_records_the_owner_of_the_key(quota, traces):
@@ -67,7 +67,7 @@ def test_the_trace_records_the_owner_of_the_key(quota, traces):
     assert [t.user_id for t in traces] == [1, 2, None]
 
 
-# ---------- The daily quota ----------
+
 
 
 def test_a_request_within_the_quota_shows_what_is_left(quota):
@@ -83,7 +83,7 @@ def test_a_request_over_the_quota_gets_429_with_the_time_to_wait(monkeypatch, tr
     assert response.status_code == 429
     assert "daily request limit" in response.json()["detail"]
     assert response.headers["retry-after"] == "3600" and response.headers["x-quota-remaining"] == "0"
-    assert traces == []  # refused before the handler, like the per minute limit
+    assert traces == []
 
 
 def test_a_key_without_an_owner_has_no_quota(quota):
@@ -91,7 +91,7 @@ def test_a_key_without_an_owner_has_no_quota(quota):
     assert quota.calls == []
 
 
-# ---------- The cap on max_tokens ----------
+
 
 
 def test_max_tokens_above_the_cap_of_the_account_is_refused(quota, traces):
@@ -99,10 +99,10 @@ def test_max_tokens_above_the_cap_of_the_account_is_refused(quota, traces):
     assert refused.status_code == 400 and "100" in refused.json()["detail"]
     assert traces[0].status == "error" and traces[0].http_status == 400
     assert post("ap-a", max_tokens=100).status_code == 200
-    assert post("ap-old", max_tokens=8000).status_code == 200  # a key without an owner has no account cap, only the limit of the service
+    assert post("ap-old", max_tokens=8000).status_code == 200
 
 
-# ---------- A prompt belongs to its owner ----------
+
 
 
 class OwnedStore(PromptStore):
@@ -122,8 +122,8 @@ def test_a_user_cannot_use_the_prompt_of_another_user(monkeypatch, quota):
     monkeypatch.setattr("app.api.chat.prompt_store", OwnedStore({(1, "qa"): [version(1, "You belong to user one.")]}))
     mine = post("ap-a", autopilot={"prompt": "qa"})
     assert mine.status_code == 200 and mine.headers["x-autopilot-prompt"] == "qa:1"
-    assert post("ap-b", autopilot={"prompt": "qa"}).status_code == 404  # the same name, another owner
-    assert post("ap-old", autopilot={"prompt": "qa"}).status_code == 404  # a key without an owner either
+    assert post("ap-b", autopilot={"prompt": "qa"}).status_code == 404
+    assert post("ap-old", autopilot={"prompt": "qa"}).status_code == 404
 
 
 def test_two_users_can_have_a_prompt_with_the_same_name(monkeypatch, quota):
@@ -169,10 +169,10 @@ def test_the_limit_of_the_key_and_the_quota_of_the_account_are_different_numbers
     monkeypatch.setattr("app.core.rate_limit.limiter", CountingLimiter())
     response = post("ap-thirty")
     assert response.status_code == 200
-    # the limit per minute is the one set on the key
+
     assert response.headers["x-ratelimit-limit"] == "30"
     assert response.headers["x-ratelimit-remaining"] == "29"
-    # the daily quota is the one of the account, and it is consumed against that number
+
     assert response.headers["x-quota-limit"] == "200"
     assert quota.calls == [(3, 200)]
 
@@ -181,9 +181,9 @@ def test_each_key_is_held_to_its_own_limit_per_minute(monkeypatch, quota):
     monkeypatch.setattr("app.core.auth.key_store", FakeKeys({"ap-two": TWO, "ap-thirty": THIRTY}))
     monkeypatch.setattr("app.core.rate_limit.limiter", CountingLimiter())
     assert [post("ap-two").status_code for _ in range(3)] == [200, 200, 429]
-    # another key of the same account has its own count
+
     assert post("ap-thirty").status_code == 200
-    # a request refused for the per minute limit does not use up the daily quota
+
     assert len(quota.calls) == 3
 
 ADMIN_KEY = ApiKeyInfo(

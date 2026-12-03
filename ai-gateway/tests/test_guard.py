@@ -21,7 +21,7 @@ def allowed(new_text: str, cached_text: str) -> bool:
     return check_guard(new_text, cached_text).ok
 
 
-# ---------- Numbers ----------
+
 
 
 def test_different_year_is_blocked():
@@ -77,11 +77,11 @@ def test_extract_numbers_in_order():
 
 
 def test_number_words_inside_other_words_are_ignored():
-    # "someone", "stone", "money" contain number words but are not numbers
+
     assert extract_numbers("someone has money and a stone") == []
 
 
-# ---------- Named entities ----------
+
 
 
 def test_different_country_is_blocked():
@@ -130,7 +130,7 @@ def test_known_limitation_lowercase_names_are_not_detected():
     assert allowed("google revenue", "apple revenue")
 
 
-# ---------- Negations ----------
+
 
 
 def test_negation_is_blocked():
@@ -157,7 +157,7 @@ def test_extract_negations_normalizes_contractions():
     assert extract_negations("Don\u2019t and can't, never") == {"dont", "cant", "never"}
 
 
-# ---------- Time sensitive prompts ----------
+
 
 
 @pytest.mark.parametrize(
@@ -181,7 +181,7 @@ def test_time_sensitive_prompts_are_detected(text):
     [
         "What is the capital of France?",
         "How does photosynthesis work?",
-        "Knowing is half the battle",  # contains "now" inside a word
+        "Knowing is half the battle",
         "An unknown snowy mountain",
         "Explain the history of the Roman Empire",
     ],
@@ -190,7 +190,7 @@ def test_timeless_prompts_are_not_flagged(text):
     assert not is_time_sensitive(text)
 
 
-# ---------- The final decision ----------
+
 
 
 def test_below_threshold_is_a_miss():
@@ -227,7 +227,7 @@ def test_high_similarity_and_guard_passes_is_a_hit():
     )
     assert decision.hit is True
 
-    # ---------- Guard v2: lowercase names, polarity words, style words ----------
+
 
 
 def test_lowercase_version_of_a_name_is_the_same_name():
@@ -275,11 +275,11 @@ def test_same_style_word_on_both_sides_passes():
 
 def test_the_guard_can_be_switched_off_for_a_measurement():
     new, cached = "What was Apple revenue in 2025?", "What was Apple revenue in 2024?"
-    assert not decide_hit(0.95, new, cached, 0.9).hit  # by default the changed year is blocked
+    assert not decide_hit(0.95, new, cached, 0.9).hit
     assert decide_hit(0.95, new, cached, 0.9, use_guard=False).hit
-    assert not decide_hit(0.5, new, cached, 0.9, use_guard=False).hit  # the threshold still applies
+    assert not decide_hit(0.5, new, cached, 0.9, use_guard=False).hit
 
-# ---------- Quoted text and strict words ----------
+
 
 
 def test_extract_quoted_finds_quotes_but_not_apostrophes():
@@ -302,7 +302,7 @@ def test_the_same_quoted_text_passes_whatever_the_case_or_spacing():
 
 def test_the_default_guard_cannot_see_a_swapped_lowercase_word_but_strict_mode_can():
     new, cached = "List exactly 3 fruits as a bulleted list.", "List exactly 3 colors as a bulleted list."
-    assert check_guard(new, cached).ok  # a known limit of the default guard
+    assert check_guard(new, cached).ok
     result = check_guard(new, cached, strict_words=True)
     assert not result.ok and result.reason == "content_mismatch"
 

@@ -57,7 +57,7 @@ def prompts_by_item() -> dict:
 
 
 def do_run(args) -> None:
-    from app.cache.runtime import cache_service  # the shared embedding model
+    from app.cache.runtime import cache_service
 
     workload = build_workload(load_cases(CASES_FILE))
     kinds = Counter(item.kind for item in workload)

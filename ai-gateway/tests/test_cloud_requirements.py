@@ -4,7 +4,7 @@ import sys
 
 from app.settings import BASE_DIR
 
-# import name -> the package that provides it
+
 PROVIDERS = {
     "alembic": "alembic",
     "asyncpg": "asyncpg",
@@ -21,7 +21,7 @@ PROVIDERS = {
     "uvicorn": "uvicorn",
     "yaml": "PyYAML",
 }
-# Imported only when the matching embedder backend is chosen (the cloud image uses the other one)
+
 OPTIONAL_IMPORTS = {"sentence_transformers", "fastembed"}
 NEVER_IN_THE_CLOUD_IMAGE = ("torch", "sentence-transformers", "transformers", "pytest")
 
@@ -43,7 +43,7 @@ def imported_modules() -> dict:
     found = {}
     for folder in ("app", "alembic"):
         for path in (BASE_DIR / folder).rglob("*.py"):
-            tree = ast.parse(path.read_text(encoding="utf-8-sig"))  # a BOM at the start of a file is fine for Python
+            tree = ast.parse(path.read_text(encoding="utf-8-sig"))
             for node in ast.walk(tree):
                 if isinstance(node, ast.Import):
                     names = [alias.name for alias in node.names]

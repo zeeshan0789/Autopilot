@@ -4,7 +4,7 @@ services:
     container_name: autopilot-redis
     ports:
       - "127.0.0.1:6379:6379"
-    # Rate limit counters are temporary, no need to save them to disk
+
     command: ["redis-server", "--save", "", "--appendonly", "no"]
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
@@ -17,7 +17,7 @@ services:
     container_name: autopilot-postgres
     environment:
       POSTGRES_USER: autopilot
-      POSTGRES_PASSWORD: autopilot_dev # local development only, the port is not exposed outside
+      POSTGRES_PASSWORD: autopilot_dev
       POSTGRES_DB: autopilot
     ports:
       - "127.0.0.1:5432:5432"
@@ -32,7 +32,7 @@ services:
   web-api:
     build: ./web-api
     container_name: autopilot-web-api
-    env_file: ./web-api/.env # JWT_SECRET and the rest (copy .env.example to .env first)
+    env_file: ./web-api/.env
     environment:
       HOST: 0.0.0.0
       PORT: "3001"

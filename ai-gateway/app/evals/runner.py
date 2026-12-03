@@ -27,12 +27,12 @@ class RunConfig:
     name: str = "run"
     base_url: str = "http://127.0.0.1:8000"
     model: str = "openai/gpt-oss-20b"
-    prompt: str | None = None  # a managed prompt to evaluate (see phase 3)
+    prompt: str | None = None
     version: int | None = None
     variables: dict = field(default_factory=dict)
     temperature: float = 0.0
-    delay_seconds: float = 2.0  # pause between cases, free tiers have rate limits
-    retries: int = 3  # extra attempts per case
+    delay_seconds: float = 2.0
+    retries: int = 3
     allow_fallback: bool = False
     backoff_base: float = 2.0
 
@@ -40,7 +40,7 @@ class RunConfig:
 @dataclass
 class CaseResult:
     id: str
-    status: str  # ok, invalid (no usable answer after the retries), error (the gateway refused the request)
+    status: str
     answer: str | None = None
     http_status: int | None = None
     served_model: str | None = None
@@ -181,7 +181,7 @@ async def run_case(client, case: EvalCase, config: RunConfig, sleep=asyncio.slee
                 reason = f"the gateway answered http {status}"
                 wait = _retry_after(response, wait)
             else:
-                # The request itself is wrong, retrying cannot help
+
                 return CaseResult(
                     id=case.id,
                     status="error",

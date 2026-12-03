@@ -17,11 +17,11 @@ LABELS = {
 @dataclass
 class ItemResult:
     item_id: str
-    kind: str  # unique, repeat or paraphrase
+    kind: str
     base_id: str
     in_outage: bool
-    status: str  # ok or error
-    passed: bool  # answered and every check passed
+    status: str
+    passed: bool
     latency_ms: float
     cost_usd: float = 0.0
     cache_status: str | None = None
@@ -52,7 +52,7 @@ class ModeSummary:
     correct_outside_outage: float | None
     correct_in_outage: float | None
     cache_hits: int
-    wrong_hits: int  # answers served from the cache that fail their checks
+    wrong_hits: int
     fallbacks: int
     fallbacks_in_outage: int
     latency_p50: float | None
@@ -110,13 +110,13 @@ def paired_difference(baseline: list[ItemResult], other: list[ItemResult], itera
     return {"mean": sum(diffs) / len(diffs), "low": low, "high": high, "n": len(diffs)}
 
 
-# ---------- Wrong answers from the cache ----------
+
 
 
 @dataclass(frozen=True)
 class WrongHit:
     item_id: str
-    kind: str  # replay, cross_prompt or unknown
+    kind: str
     prompt: str
     source_id: str | None
     source_prompt: str | None
@@ -131,7 +131,7 @@ def classify_wrong_hits(items: list[ItemResult], prompts: dict) -> list[WrongHit
     unknown: no earlier answer with the same text was found.
     prompts maps an item id to the text of its last user message.
     """
-    earlier: dict = {}  # answer text -> the earlier answers (not from the cache) with this text
+    earlier: dict = {}
     wrong = []
     for item in items:
         if item.status != "ok":
@@ -158,7 +158,7 @@ def classify_wrong_hits(items: list[ItemResult], prompts: dict) -> list[WrongHit
     return wrong
 
 
-# ---------- Report ----------
+
 
 
 def _pct(value) -> str:

@@ -1,4 +1,4 @@
-// Sample data for the demo area. It has the same shape as the answers of the web API.
+
 import { ApiError } from "./api.js";
 
 const HOUR = 3_600_000;
@@ -169,7 +169,7 @@ function prompts(now) {
 }
 
 export async function demoResponse(path, query = {}, delay = 220, now = Date.now()) {
-  if (delay > 0) await new Promise((resolve) => setTimeout(resolve, delay)); // so that the loading state is seen
+  if (delay > 0) await new Promise((resolve) => setTimeout(resolve, delay));
   const hours = Number(query?.hours ?? 24);
   switch (path) {
     case "/api/stats/overview":

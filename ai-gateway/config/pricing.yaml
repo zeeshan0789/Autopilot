@@ -1,8 +1,8 @@
-# Estimated cost ke liye rate list. Asli kharcha $0 hai (sab free tiers/local).
-# Rates USD per 1 million tokens. Badalne hon to sirf yahan badlo, code nahi.
-#
-# DHYAN: yeh "estimated cost at published list prices" hai.
-# README/CV mein kabhi nahi likhna ke asli paise bache.
+
+
+
+
+
 
 meta:
   currency: USD
@@ -25,13 +25,13 @@ models:
     kind: list_price
     source: https://groq.com/pricing
 
-  # Local model: farzi (notional) compute price, asli bazaari bhao nahi
+
   "qwen2.5:0.5b":
     input: 0.005
     output: 0.005
     kind: notional_local
 
-  # Test providers
+
   "mock":
     input: 0
     output: 0

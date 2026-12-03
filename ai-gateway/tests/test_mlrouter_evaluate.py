@@ -50,7 +50,7 @@ def make_dataset(passed, costs, X=None):
     )
 
 
-# ---------- Building the dataset ----------
+
 
 
 def result(case_id, answer):
@@ -63,7 +63,7 @@ def test_only_cases_answered_by_every_model_are_used():
     outcomes = {
         ("c0", qwen): result("c0", "ok"), ("c0", mid): result("c0", "ok"),
         ("c1", qwen): result("c1", "no"), ("c1", mid): result("c1", "ok"),
-        ("c2", qwen): result("c2", "ok"),  # the other model has no answer for c2
+        ("c2", qwen): result("c2", "ok"),
     }
     dataset = build_dataset(cases, outcomes, [qwen, mid])
     assert [c.id for c in dataset.cases] == ["c0", "c1"]
@@ -80,7 +80,7 @@ def test_a_subset_keeps_everything_aligned():
     assert list(sub.passed["cheap"]) == [1, 1] and list(sub.costs["strong"]) == [3.0, 1.0]
 
 
-# ---------- Cross validation ----------
+
 
 
 def test_folds_cover_every_row_and_keep_both_classes_in_each_fold():
@@ -102,7 +102,7 @@ def test_out_of_fold_predictions_come_from_models_that_never_saw_the_row():
     assert roc_auc(passed["cheap"], oof["cheap"]) > 0.9
 
 
-# ---------- Policies ----------
+
 
 
 def test_the_cheapest_model_above_the_threshold_is_chosen():
@@ -110,7 +110,7 @@ def test_the_cheapest_model_above_the_threshold_is_chosen():
     assert choose_models(probs, ORDER, 0.6) == ["cheap", "strong", "cheap"]
     assert choose_models(probs, ORDER, 0.95) == ["strong", "strong", "strong"]
     nobody = {"cheap": np.array([0.1]), "strong": np.array([0.2])}
-    assert choose_models(nobody, ORDER, 0.9) == ["strong"]  # the strongest when nothing qualifies
+    assert choose_models(nobody, ORDER, 0.9) == ["strong"]
 
 
 def test_replay_uses_the_outcome_and_cost_of_the_picked_model():
@@ -137,7 +137,7 @@ def test_the_rule_policy_is_replayed_through_its_own_decide():
     assert rule_policy_picks(cases, FakeRouter()) == ["cheap", "strong", "cheap"]
 
 
-# ---------- Choosing the threshold ----------
+
 
 
 def test_the_cheapest_threshold_within_the_quality_budget_is_chosen():
@@ -146,7 +146,7 @@ def test_the_cheapest_threshold_within_the_quality_budget_is_chosen():
         {"cheap": [0.0] * 6, "strong": [1.0] * 6},
     )
     probs = {"cheap": np.array([0.9, 0.9, 0.9, 0.9, 0.2, 0.2]), "strong": np.ones(6)}
-    # Up to 0.9 the cheap model serves the four cases it passes, above it everything goes to the strong one
+
     assert select_tau(probs, dataset, ORDER, "strong", 0.0) == 0.9
 
 
@@ -157,7 +157,7 @@ def test_a_looser_budget_can_accept_a_cheaper_but_riskier_threshold():
     )
     probs = {"cheap": np.array([0.9, 0.9, 0.9, 0.9, 0.6, 0.6]), "strong": np.ones(6)}
     assert select_tau(probs, dataset, ORDER, "strong", 0.0) == 0.9
-    assert select_tau(probs, dataset, ORDER, "strong", 0.4) == 0.6  # may lose two of six, so use cheap more
+    assert select_tau(probs, dataset, ORDER, "strong", 0.4) == 0.6
 
 
 def test_no_threshold_in_the_grid_can_be_none():
@@ -166,7 +166,7 @@ def test_no_threshold_in_the_grid_can_be_none():
     assert select_tau(probs, dataset, ORDER, "strong", 0.0, grid=[0.5]) is None
 
 
-# ---------- Numbers ----------
+
 
 
 def test_auc():
@@ -203,12 +203,12 @@ def test_leave_one_group_out_predicts_a_group_with_a_model_that_never_saw_it():
     rng = np.random.default_rng(0)
     X = rng.random((240, 3))
     first_group = np.arange(240) < 120
-    # In the first group the cheap model passes when x0 is large, in the second group the opposite
+
     cheap = np.where(first_group, X[:, 0] > 0.5, X[:, 0] <= 0.5).astype(int)
     dataset = make_dataset({"cheap": cheap, "strong": np.ones(240)}, {"cheap": np.zeros(240), "strong": np.ones(240)}, X=X)
 
     oof = out_of_fold(dataset, ORDER, folds=np.where(first_group, 0, 1))
-    # The first group is predicted by a model that only learned the opposite rule
+
     assert roc_auc(cheap[first_group], oof["cheap"][first_group]) < 0.2
     assert roc_auc(cheap[~first_group], oof["cheap"][~first_group]) < 0.2
 

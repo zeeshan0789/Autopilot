@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "./api.js";
 
-// Loads a path whenever the path or the query changes. An older answer never replaces a newer one.
+
 export function useFetch(path, query) {
   const [state, setState] = useState({ data: null, error: null, loading: true });
   const latest = useRef(0);

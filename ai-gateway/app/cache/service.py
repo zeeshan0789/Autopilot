@@ -29,13 +29,13 @@ from app.schemas.openai import ChatCompletionRequest, ChatCompletionResponse, Me
 
 logger = logging.getLogger("autopilot.cache")
 
-# How many close entries to examine per lookup. The closest one can be blocked by the
-# guard (the 2024 answer when asking about 2025) while the next one is fine.
+
+
 CANDIDATES_TO_CHECK = 5
 
-# A short answer that starts like this is a refusal or a "cannot help" reply. Models are
-# not deterministic, so the same question may get a real answer next time. Caching the
-# refusal would keep serving it until the entry expires.
+
+
+
 _REFUSAL_OPENERS = (
     "i'm sorry", "i am sorry", "sorry", "i apologize", "apologies",
     "i can't", "i cannot", "i can not", "i won't", "i will not",
@@ -44,7 +44,7 @@ _REFUSAL_OPENERS = (
     "i don't have", "i do not have", "i don't know", "i do not know",
     "i'm not sure", "i am not sure",
 )
-# A long answer that merely starts with "Sorry" is real content, so only short ones count
+
 _MAX_REFUSAL_CHARS = 300
 
 
@@ -52,7 +52,7 @@ def looks_like_refusal(answer: str) -> bool:
     text = answer.strip()
     if len(text) > _MAX_REFUSAL_CHARS:
         return False
-    # Curly apostrophes and leading markdown or quotes must not hide the opener
+
     text = text.replace("\u2019", "'").replace("\u2018", "'").lower()
     text = text.lstrip(" \t\r\n*_\"'`>#")
     return text.startswith(_REFUSAL_OPENERS)
@@ -61,18 +61,18 @@ def looks_like_refusal(answer: str) -> bool:
 @dataclass(frozen=True)
 class CacheSettings:
     enabled: bool = True
-    # Starting value only. It must be tuned on a labeled sample (step P2.6).
+
     similarity_threshold: float = 0.90
     ttl_seconds: float = 3600
     max_entries_per_scope: int = 1000
-    # The embedding model truncates long input, so two long prompts that differ only
-    # after the cut-off would look identical. Long prompts skip the cache.
+
+
     max_prompt_chars: int = 800
-    # Higher temperature means the caller wants varied answers, so skip the cache.
+
     max_temperature: float = 0.7
-    # False only for measurements (the benchmark): the cache then relies on similarity alone
+
     guard_enabled: bool = True
-    # Strict guard: every changed content word blocks a hit (fewer wrong hits, fewer real hits too)
+
     strict_words: bool = False
 
     def __post_init__(self):
@@ -97,13 +97,13 @@ class EmbedderLike(Protocol):
 
 @dataclass
 class CacheLookup:
-    # hit: reuse entry. miss: nothing close enough. blocked: something close was found
-    # but the guard rejected it. bypass: the cache was not consulted at all.
+
+
     status: str
     reason: str
     similarity: float | None = None
     entry: CacheEntry | None = None
-    # Kept so store() can reuse them without embedding the prompt again
+
     scope: CacheScope | None = None
     embedding: np.ndarray | None = None
     prompt_text: str | None = None
@@ -113,7 +113,7 @@ class CacheLookup:
         return self.status in ("miss", "blocked") and self.embedding is not None
 
 
-# ---------- Building the cache key from a request ----------
+
 
 
 def conversation_text(messages: list[Message]) -> str:
@@ -133,7 +133,7 @@ def system_hash(messages: list[Message]) -> str:
 
 def temperature_bucket(temperature: float | None) -> str:
     if temperature is None:
-        return "default"  # the provider's own default
+        return "default"
     if temperature <= 0.3:
         return "low"
     if temperature <= 0.7:
@@ -141,7 +141,7 @@ def temperature_bucket(temperature: float | None) -> str:
     return "high"
 
 
-# ---------- The service ----------
+
 
 
 class CacheService:
@@ -156,7 +156,7 @@ class CacheService:
         self.embedder = embedder
         self._clock = clock
         self._cache = cache
-        self._lock = threading.Lock()  # FAISS and numpy arrays are not thread safe
+        self._lock = threading.Lock()
 
     def warm_up(self) -> None:
         """Load the embedding model now instead of during the first request."""
@@ -184,7 +184,7 @@ class CacheService:
         try:
             embedding = self.embedder.encode(text)
         except Exception as e:
-            # The cache must never break a request: fail open
+
             logger.warning("Embedding failed, skipping the cache: %s", e)
             return CacheLookup("bypass", "embedding_error")
 
@@ -202,7 +202,7 @@ class CacheService:
             return CacheLookup("miss", "no_candidate", **keep)
 
         first_blocked = None
-        for candidate in candidates:  # best first
+        for candidate in candidates:
             decision = decide_hit(
                 candidate.similarity,
                 text,
@@ -216,7 +216,7 @@ class CacheService:
                     "hit", "hit", candidate.similarity, candidate.entry, **keep
                 )
             if decision.reason == "below_threshold":
-                break  # sorted by similarity, every remaining one is lower
+                break
             if first_blocked is None:
                 first_blocked = decision
 
@@ -239,15 +239,15 @@ class CacheService:
         if not lookup.can_store:
             return False
         if fallback_used:
-            # A fallback model's answer may be worse than the requested model's.
-            # Caching it would keep serving it after the primary recovers.
+
+
             return False
 
         answer = response.choices[0].message.content if response.choices else ""
         if not answer.strip():
-            return False  # never cache an empty answer
+            return False
         if looks_like_refusal(answer):
-            return False  # never cache "I'm sorry, but I can't help with that"
+            return False
 
         entry = CacheEntry(
             prompt_text=lookup.prompt_text,
@@ -277,7 +277,7 @@ class CacheService:
         }
         return ChatCompletionResponse(**data)
 
-    # ---------- internals ----------
+
 
     def _get_cache(self) -> SemanticCache:
         if self._cache is None:
@@ -296,8 +296,8 @@ class CacheService:
         if request.stream:
             return "stream"
         if request.max_tokens is not None:
-            # The cache key does not include max_tokens, so a truncated answer could
-            # be served to a caller who asked for a longer one, and the other way round.
+
+
             return "max_tokens_set"
         if (
             request.temperature is not None

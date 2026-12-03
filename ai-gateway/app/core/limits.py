@@ -18,7 +18,7 @@ def enforce_request_limits(request, api_key) -> None:
         )
 
     if request.max_tokens is not None:
-        # The limit of the account first: it is the more specific one
+
         if api_key.max_tokens_cap and request.max_tokens > api_key.max_tokens_cap:
             raise HTTPException(
                 status_code=400,

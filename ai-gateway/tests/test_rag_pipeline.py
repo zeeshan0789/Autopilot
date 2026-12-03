@@ -127,7 +127,7 @@ def test_rag_mode_retrieves_asks_through_the_gateway_and_scores_the_answer():
     assert items["q1"].gold_rank == 1 and items["q2"].gold_rank == 1 and items["q1"].retrieval_hit
     assert items["q1"].retrieved[0]["doc"] == "d_a" and items["q1"].retrieved[0]["score"] > 0
     assert items["q1"].prompt_tokens == 10 and items["q1"].request_id == "r1"
-    # A question the documents cannot answer got a context anyway and the model "answered": a hallucination
+
     assert items["q3"].passed is False and items["q3"].gold_rank is None
     payload = gateway.requests[0]
     assert payload["autopilot"] == {"cache": False} and payload["temperature"] == 0.0
@@ -141,7 +141,7 @@ def test_a_minimum_score_answers_without_asking_a_model():
     items = by_id(result)
     assert gateway.requests == []
     assert all(item.abstained and item.answer == ABSTAIN_ANSWER for item in result.items)
-    assert items["q3"].passed is True  # declining is right for the question that cannot be answered
+    assert items["q3"].passed is True
     assert items["q1"].passed is False
 
 

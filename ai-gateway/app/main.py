@@ -12,13 +12,13 @@ from app.cache.runtime import cache_service
 from app.core.rate_limit import limiter
 from app.mlrouter.runtime import ml_runtime
 
-# uvicorn's own logger, so INFO lines show up in the terminal
+
 logger = logging.getLogger("uvicorn.error")
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Check at startup that Redis is reachable
+
     try:
         await limiter.client.ping()
         logger.info("Redis connected: rate limiting ON")
@@ -29,7 +29,7 @@ async def lifespan(app: FastAPI):
             e,
         )
 
-    # Load the embedding model now so the first request does not pay for it
+
     if cache_service.settings.enabled:
         try:
             await asyncio.to_thread(cache_service.warm_up)
@@ -54,7 +54,7 @@ async def lifespan(app: FastAPI):
                 logger.warning("Learned router unavailable: model '%s' uses the rule policy", ml_runtime.settings.alias)
 
 app = FastAPI(title="Autopilot Gateway", lifespan=lifespan)
-# The last one added is the outermost: the body limit is checked first
+
 app.add_middleware(AuthFailureMiddleware)
 app.add_middleware(BodyLimitMiddleware, max_bytes=MAX_BODY_BYTES)
 

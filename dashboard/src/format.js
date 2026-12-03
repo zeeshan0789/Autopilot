@@ -4,7 +4,7 @@ export const pct = (ratio, digits = 1) => (ratio == null ? "n/a" : `${(ratio * 1
 
 export const ms = (n) => (n == null ? "n/a" : `${Math.round(n).toLocaleString("en-US")} ms`);
 
-// Costs here are tiny, so they need more digits than normal money
+
 export function usd(n) {
   if (n == null) return "n/a";
   if (n === 0) return "$0";

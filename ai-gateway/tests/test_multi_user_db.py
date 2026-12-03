@@ -52,25 +52,25 @@ def test_ownership_rules_with_a_real_database(monkeypatch):
                 await session.commit()
                 alice_id, bob_id = alice.id, bob.id
 
-            # The key knows its owner and the limits of the owner
+
             info = await DbKeyStore()._load(hash_key(key_text))
             assert info.user_id == alice_id
-            assert info.rate_limit_per_min == 30  # the limit of the key itself, not the default
+            assert info.rate_limit_per_min == 30
             assert (info.daily_request_limit, info.max_tokens_cap) == (200, 1024)
             assert info.is_admin is False
-            # Each user only sees their own prompt, although both are called "qa"
+
             store = PromptStore()
             assert (await store._load("qa", alice_id))[0].system_prompt == f"owned by {alice_id}"
             assert (await store._load("qa", bob_id))[0].system_prompt == f"owned by {bob_id}"
             assert await store._load("qa", None) is None
 
-            # A name is unique per owner
+
             async with factory() as session:
                 session.add(Prompt(user_id=alice_id, name="qa"))
                 with pytest.raises(IntegrityError):
                     await session.commit()
 
-            # A suspended user's key stops working, and so does a revoked key
+
             async with factory() as session:
                 await session.execute(update(User).where(User.id == alice_id).values(status="suspended"))
                 await session.commit()
@@ -85,7 +85,7 @@ def test_ownership_rules_with_a_real_database(monkeypatch):
             assert await DbKeyStore()._load(hash_key(key_text)) is None
         finally:
             async with factory() as session:
-                await session.execute(delete(User).where(User.email.in_(emails)))  # keys and prompts go with them
+                await session.execute(delete(User).where(User.email.in_(emails)))
                 await session.commit()
             await engine.dispose()
 

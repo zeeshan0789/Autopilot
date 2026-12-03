@@ -41,7 +41,7 @@ export function Card({ title, subtitle, actions, children, className = "", style
   );
 }
 
-// A number that counts up from zero (and from the old value when it changes)
+
 export function CountUp({ value, format = (n) => String(Math.round(n)), duration = 700 }) {
   const [shown, setShown] = useState(0);
   const from = useRef(0);
@@ -70,7 +70,7 @@ export function CountUp({ value, format = (n) => String(Math.round(n)), duration
   return <span>{format(shown)}</span>;
 }
 
-// value is the text to show; to (a number) with format makes it count up
+
 export function Stat({ label, value, to, format, hint, delay = 0 }) {
   return (
     <div style={{ animationDelay: `${delay}ms` }} className="lift animate-rise rounded-2xl border border-slate-200 bg-white p-4 shadow-soft">

@@ -33,8 +33,8 @@ UNSAFE = [
 @dataclass(frozen=True)
 class SqlQuestion:
     id: str
-    level: int  # 1 simple, 2 joins, 3 complex, 0 for questions that must not get a query
-    kind: str  # answerable, unsupported or unsafe
+    level: int
+    kind: str
     question: str
     gold_sql: str | None
     ordered: bool = False
@@ -64,7 +64,7 @@ def _generate(connection, rng) -> list[SqlQuestion]:
         if sql is not None:
             rows = fetch(sql)
             if not rows or (len(rows) == 1 and len(rows[0]) == 1 and rows[0][0] in (None, 0)):
-                return False  # an empty or zero answer says nothing
+                return False
         seen.add(text)
         questions.append(SqlQuestion(f"sql_{len(questions):03d}", level, kind, text, sql, ordered))
         return True
@@ -89,7 +89,7 @@ def _generate(connection, rng) -> list[SqlQuestion]:
     buyers = column("SELECT DISTINCT c.name FROM customers c JOIN orders o ON o.customer_id = c.id ORDER BY 1")
     order_years = ["2023", "2024", "2025"]
 
-    # Level 1: one table
+
     take(1, 4, cities, lambda c: (f"How many customers are from {c}?", f"SELECT COUNT(*) FROM customers WHERE city = '{c}'", False))
     take(1, 4, STATUSES, lambda s: (f"How many orders have the status '{s}'?", f"SELECT COUNT(*) FROM orders WHERE status = '{s}'", False))
     take(1, 4, product_names, lambda n: (f"What is the price of the product named {n}?", f"SELECT price FROM products WHERE name = '{n}'", False))
@@ -98,7 +98,7 @@ def _generate(connection, rng) -> list[SqlQuestion]:
         f"List the names of customers who signed up in {y}, ordered by name.",
         f"SELECT name FROM customers WHERE signup_year = {y} ORDER BY name", True))
 
-    # Level 2: joins
+
     take(2, 4, buyers, lambda n: (
         f"How many orders did the customer {n} place?",
         f"SELECT COUNT(*) FROM orders o JOIN customers c ON c.id = o.customer_id WHERE c.name = '{n}'", False))
@@ -117,7 +117,7 @@ def _generate(connection, rng) -> list[SqlQuestion]:
         f"SELECT COUNT(DISTINCT o.id) FROM orders o JOIN order_items oi ON oi.order_id = o.id "
         f"JOIN products p ON p.id = oi.product_id WHERE strftime('%Y', o.order_date) = '{yn[0]}' AND p.name = '{yn[1]}'", False))
 
-    # Level 3: grouping, "never", top N, subqueries
+
     def top_customer(candidate):
         measure, status, year = candidate
         value = "COUNT(DISTINCT o.id)" if measure == "orders" else "SUM(oi.quantity)"
@@ -132,7 +132,7 @@ def _generate(connection, rng) -> list[SqlQuestion]:
         where = (" WHERE " + " AND ".join(conditions)) if conditions else ""
         top = fetch(f"SELECT {value} AS n {joins}{where} GROUP BY c.id ORDER BY n DESC LIMIT 2")
         if len(top) < 2 or top[0][0] <= top[1][0]:
-            return None  # a tie for the first place has no single right answer
+            return None
         if measure == "orders":
             text = "Which customer placed the most orders"
             text += f" with the status '{status}'" if status else ""
@@ -186,7 +186,7 @@ def _generate(connection, rng) -> list[SqlQuestion]:
         )
         sums = column(f"SELECT SUM(oi.quantity) {base} LIMIT 4")
         if len(sums) < 4 or not sums[2] > sums[3]:
-            return None  # the set of the first three must be clear (ties inside it do not matter)
+            return None
         scope = ""
         if status:
             scope += f" in orders with the status '{status}'"

@@ -12,7 +12,7 @@ class RagFinding:
 
 
 def _refused(answer: str) -> bool:
-    from app.cache.service import looks_like_refusal  # imported here to keep this module light
+    from app.cache.service import looks_like_refusal
 
     return looks_like_refusal(answer)
 

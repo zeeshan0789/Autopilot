@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-// Bodies are strict: a field that is not listed (a role, an owner, a status) is an error, not ignored.
+
 
 export const loginSchema = z.object({
   email: z.string().trim().toLowerCase().email().max(255),
@@ -48,7 +48,7 @@ export const weightsSchema = z
   })
   .strict();
 
-// What an admin may change about a member: never the role
+
 export const updateUserSchema = z
   .object({
     status: z.enum(["active", "suspended"]).optional(),

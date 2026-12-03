@@ -11,13 +11,13 @@ from app.settings import DATABASE_URL
 
 config = context.config
 
-# Tests set attributes["configure_logger"] = False so that running a migration
-# does not reconfigure the logging of the whole test session.
+
+
 if config.config_file_name is not None and config.attributes.get("configure_logger", True):
     fileConfig(config.config_file_name, disable_existing_loggers=False)
 
-# A caller (for example a test using a scratch database) can set sqlalchemy.url
-# before running a command. Otherwise use the application's DATABASE_URL.
+
+
 if not config.get_main_option("sqlalchemy.url"):
     config.set_main_option("sqlalchemy.url", DATABASE_URL.replace("%", "%%"))
 

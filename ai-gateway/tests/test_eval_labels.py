@@ -66,7 +66,7 @@ def test_a_changed_answer_needs_a_new_label(tmp_path):
     rerun = make_run("a")
     rerun.results[0].answer = "a different answer"
     items = collect_items(CASES, [rerun])
-    assert len(pick_items(items, load_labels(path), 10)) == 10  # the label is for the old answer
+    assert len(pick_items(items, load_labels(path), 10)) == 10
 
 
 def test_labels_are_stored_with_the_answer_fingerprint(tmp_path):

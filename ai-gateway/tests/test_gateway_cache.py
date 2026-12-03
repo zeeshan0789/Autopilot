@@ -15,12 +15,12 @@ FRANCE_PARAPHRASE = "Which city is the capital of France?"
 APPLE_2024 = "What was Apple revenue in 2024?"
 APPLE_2025 = "What was Apple revenue in 2025?"
 
-# Hand made 4 dimensional embeddings with known similarities (see test_cache_service.py)
+
 VECTORS = {
     FRANCE: [1.0, 0.0, 0.0, 0.0],
-    FRANCE_PARAPHRASE: [0.95, 0.3122499, 0.0, 0.0],  # similarity 0.95 to FRANCE
+    FRANCE_PARAPHRASE: [0.95, 0.3122499, 0.0, 0.0],
     APPLE_2024: [0.0, 0.0, 1.0, 0.0],
-    APPLE_2025: [0.0, 0.0, 0.96, 0.28],  # similarity 0.96 to APPLE_2024
+    APPLE_2025: [0.0, 0.0, 0.96, 0.28],
 }
 
 SETTINGS = CacheSettings(
@@ -91,7 +91,7 @@ def answer(response) -> str:
     return response.json()["choices"][0]["message"]["content"]
 
 
-# ---------- The basic cycle: miss, then hit ----------
+
 
 
 def test_second_identical_request_is_served_from_the_cache(api_key, executor_calls):
@@ -103,7 +103,7 @@ def test_second_identical_request_is_served_from_the_cache(api_key, executor_cal
     assert second.headers["x-autopilot-cache"] == "hit"
     assert answer(first) == answer(second)
     assert first.json()["id"] != second.json()["id"]
-    assert executor_calls == ["mock"]  # the provider was only called once
+    assert executor_calls == ["mock"]
 
 
 def test_hit_headers(api_key):
@@ -143,10 +143,10 @@ def test_hit_trace_records_what_was_saved(api_key, traces):
     assert hit.cache_similarity == pytest.approx(1.0, abs=1e-4)
     assert hit.provider == "cache"
     assert hit.served_model == "mock"
-    # What this request used: nothing
+
     assert hit.prompt_tokens == hit.completion_tokens == hit.total_tokens == 0
     assert hit.estimated_cost_usd == Decimal(0)
-    # What the cache avoided: the original call
+
     assert hit.saved_tokens == first.json()["usage"]["total_tokens"]
     assert hit.saved_cost_usd == miss.estimated_cost_usd
     assert hit.cache_entry_id
@@ -158,12 +158,12 @@ def test_paraphrase_is_served_the_cached_answer(api_key, executor_calls):
     second = post(api_key, FRANCE_PARAPHRASE)
 
     assert second.headers["x-autopilot-cache"] == "hit"
-    # The answer is the cached one (the mock provider would have echoed the paraphrase)
+
     assert answer(second) == answer(first) == f"Mock reply: {FRANCE}"
     assert executor_calls == ["mock"]
 
 
-# ---------- The guard protects against wrong answers ----------
+
 
 
 def test_changed_year_is_not_served_from_the_cache(api_key, traces, executor_calls):
@@ -171,7 +171,7 @@ def test_changed_year_is_not_served_from_the_cache(api_key, traces, executor_cal
     second = post(api_key, APPLE_2025)
 
     assert second.headers["x-autopilot-cache"] == "blocked"
-    assert answer(second) == f"Mock reply: {APPLE_2025}"  # a fresh answer, not 2024's
+    assert answer(second) == f"Mock reply: {APPLE_2025}"
     assert executor_calls == ["mock", "mock"]
     assert traces[1].cache_status == "blocked"
     assert traces[1].cache_reason == "number_mismatch"
@@ -188,7 +188,7 @@ def test_blocked_request_is_remembered_for_next_time(api_key, executor_calls):
     assert executor_calls == ["mock", "mock"]
 
 
-# ---------- Isolation ----------
+
 
 
 def test_cache_is_not_shared_between_api_keys(tmp_path, monkeypatch, executor_calls):
@@ -203,7 +203,7 @@ def test_cache_is_not_shared_between_api_keys(tmp_path, monkeypatch, executor_ca
     assert executor_calls == ["mock", "mock"]
 
 
-# ---------- What is never cached ----------
+
 
 
 def test_time_sensitive_prompts_bypass_the_cache(api_key, traces, embedder, executor_calls):
@@ -230,7 +230,7 @@ def test_fallback_answers_are_not_cached(api_key, executor_calls):
     second = post(api_key, FRANCE, model="mock-down")
 
     assert first.headers["x-autopilot-fallback"] == "true"
-    assert second.headers["x-autopilot-cache"] == "miss"  # nothing was stored
+    assert second.headers["x-autopilot-cache"] == "miss"
     assert second.headers["x-autopilot-fallback"] == "true"
     assert executor_calls == ["mock-down", "mock-down"]
 
@@ -268,10 +268,10 @@ def test_refusals_are_not_cached(api_key, traces, monkeypatch):
 
     assert first.status_code == second.status_code == 200
     assert first.headers["x-autopilot-cache"] == "miss"
-    assert second.headers["x-autopilot-cache"] == "miss"  # the refusal was not remembered
+    assert second.headers["x-autopilot-cache"] == "miss"
     assert len(calls) == 2
 
-# ---------- Errors and special requests ----------
+
 
 
 def test_failed_request_is_traced_as_a_miss_and_not_stored(api_key, traces):
@@ -281,7 +281,7 @@ def test_failed_request_is_traced_as_a_miss_and_not_stored(api_key, traces):
     assert traces[0].cache_status == "miss"
 
     again = post(api_key, FRANCE, model="mock-dead")
-    assert again.status_code == 502  # still not served from the cache
+    assert again.status_code == 502
 
 
 def test_unknown_model_never_reaches_the_cache(api_key, traces, embedder):
@@ -298,7 +298,7 @@ def test_stream_request_never_reaches_the_cache(api_key, traces, embedder):
     assert embedder.calls == 0
 
 
-# ---------- The cache must never break a request ----------
+
 
 
 def test_embedding_failure_does_not_fail_the_request(api_key, traces, monkeypatch):

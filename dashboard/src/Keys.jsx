@@ -9,7 +9,7 @@ import { timeAgo } from "./human.js";
 import { powershellSnippet } from "./snippets.js";
 import { useFetch } from "./useFetch.js";
 
-const MEMBER_MAX_PER_MINUTE = 120; // the web API enforces the same limit
+const MEMBER_MAX_PER_MINUTE = 120;
 
 function NewKeyBanner({ created, onDismiss }) {
   return (

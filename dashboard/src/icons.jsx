@@ -21,7 +21,7 @@ export function Icon({ name, className = "h-5 w-5" }) {
   );
 }
 
-// The mark: a rounded square with an arrow that points up. invert swaps the colours (for the accent panel).
+
 export function Logo({ className = "h-8 w-8", invert = false }) {
   return (
     <svg viewBox="0 0 32 32" className={className} aria-hidden="true">

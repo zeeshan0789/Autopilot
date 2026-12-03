@@ -32,7 +32,7 @@ def result(case_id, answer="ok", **fields):
     return CaseResult(id=case_id, **values)
 
 
-# ---------- Storage ----------
+
 
 
 def test_outcomes_roundtrip_and_a_later_line_wins(tmp_path):
@@ -72,7 +72,7 @@ def test_the_split_of_a_generated_id_is_train_or_test():
     assert 0.15 <= shares <= 0.35
 
 
-# ---------- Numbers ----------
+
 
 
 def test_cost_uses_the_list_price_of_the_model():
@@ -110,11 +110,11 @@ def test_the_oracle_picks_the_cheapest_passing_model():
     for case_id, answers in {"a": ("ok", "ok", "ok"), "b": ("no", "ok", "ok"), "c": ("no", "no", "no")}.items():
         for model, answer in zip(MODELS, answers):
             outcomes[(case_id, model)] = result(case_id, answer)
-    outcomes[("d", CHEAP)] = result("d")  # only one model answered this case: left out
+    outcomes[("d", CHEAP)] = result("d")
 
     found = oracle(cases, outcomes, MODELS)
     assert found.cases == 3
-    assert found.chosen == {CHEAP: 1, MID: 1, STRONG: 1}  # the unsolved case goes to the strongest
+    assert found.chosen == {CHEAP: 1, MID: 1, STRONG: 1}
     assert found.oracle_pass_rate == pytest.approx(2 / 3)
     assert found.strongest_pass_rate == pytest.approx(2 / 3)
     assert found.cheapest_pass_rate == pytest.approx(1 / 3)
@@ -128,7 +128,7 @@ def test_the_oracle_without_complete_cases():
     assert found.cases == 0 and found.oracle_pass_rate is None
 
 
-# ---------- Collecting ----------
+
 
 
 def good_reply():

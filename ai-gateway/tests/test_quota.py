@@ -4,7 +4,7 @@ from redis.exceptions import RedisError
 from app.core.quota import COUNTER_TTL_SECONDS, DailyQuota
 
 DAY = 86400
-T0 = 1_700_000_000  # a moment in a UTC day
+T0 = 1_700_000_000
 TOMORROW = (T0 // DAY + 1) * DAY + 5
 
 
@@ -109,6 +109,6 @@ def test_the_platform_counter_is_shared_by_everyone_and_restarts_each_day():
     assert run(quota.consume_platform(2)).allowed is True
     assert run(quota.consume_platform(2)).allowed is True
     assert run(quota.consume_platform(2)).allowed is False
-    assert run(quota.consume(1, 10)).allowed is True  # a user's own counter is another counter
+    assert run(quota.consume(1, 10)).allowed is True
     clock["now"] = TOMORROW
     assert run(quota.consume_platform(2)).allowed is True    

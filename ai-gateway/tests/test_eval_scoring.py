@@ -28,7 +28,7 @@ def run_of(*results):
 
 def test_a_case_score_is_the_share_of_passed_checks():
     assert score_case(MATH, ok("m1", "4")).score == 1.0
-    partial = score_case(MATH, ok("m1", "The answer is 4 for sure"))  # right number, too many words
+    partial = score_case(MATH, ok("m1", "The answer is 4 for sure"))
     assert partial.score == 0.5 and not partial.passed
     assert score_case(MATH, ok("m1", "It is probably five I think")).score == 0.0
 
@@ -45,7 +45,7 @@ def test_run_totals_ignore_invalid_cases():
     cases = [MATH, FACT, EvalCase(id="x", category="factual", messages=FACT.messages, checks=FACT.checks)]
     score = score_run(cases, run)
     assert len(score.cases) == 3 and score.invalid_count == 1
-    assert score.mean_score == pytest.approx(0.5)  # (1.0 + 0.0) / 2
+    assert score.mean_score == pytest.approx(0.5)
     assert score.pass_rate == pytest.approx(0.5)
     assert score.by_category() == {"factual": (1, 0.0, 0.0), "math": (1, 1.0, 1.0)}
 

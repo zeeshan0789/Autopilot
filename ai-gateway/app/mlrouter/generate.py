@@ -126,7 +126,7 @@ def _add_fixed(cases, seen, family, level, index, user, checks, reference, syste
     cases.append(_case(family, level, index, user, checks, reference, system))
 
 
-# ---------- Random families ----------
+
 
 
 def _arith(level):
@@ -177,7 +177,7 @@ def _wordproblem(level):
             total = per_box * boxes
             used = rng.randint(2, total - 2)
             if (total - used) % 2:
-                used -= 1  # the rest must split in two evenly
+                used -= 1
             text = (
                 f"A box holds {per_box} {thing}. {name} buys {boxes} boxes, uses {used} {thing}, "
                 f"and then gives away half of the rest. How many {thing} are left?"
@@ -330,7 +330,7 @@ def _system_rule(level):
     return make
 
 
-# ---------- Families made from fixed lists ----------
+
 
 
 def _fixed_cases(cases, seen, rng):

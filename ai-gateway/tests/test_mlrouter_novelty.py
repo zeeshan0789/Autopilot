@@ -46,6 +46,6 @@ def test_unfamiliar_prompts_go_to_the_fallback_policy():
     probs = {"cheap": np.array([0.99, 0.99, 0.2]), "strong": np.ones(3)}
     sims = np.array([0.95, 0.40, 0.95])
     picks = guarded_picks(probs, ["cheap", "strong"], 0.9, sims, 0.8, ["mid", "mid", "mid"])
-    # row 0: familiar and confident -> cheap. Row 1: confident but unfamiliar -> fallback.
-    # Row 2: familiar but not confident -> the router's own next choice (strong).
+
+
     assert picks == ["cheap", "mid", "strong"]

@@ -22,7 +22,7 @@ export function AuthProvider({ children }) {
       .finally(() => setLoading(false));
   }, [logout]);
 
-  // The account (with its role and limits) always comes from the server, never from the token
+
   const startSession = useCallback(async (token) => {
     setToken(token);
     try {

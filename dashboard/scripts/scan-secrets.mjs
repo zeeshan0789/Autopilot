@@ -1,5 +1,5 @@
-// Looks for secrets in the built dashboard. Anything in dist/ is public: every visitor can read it.
-// Usage: npm run build && npm run check:secrets     (exit code 1 when something is found)
+
+
 import { readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -16,7 +16,7 @@ export const PATTERNS = [
 
 const TEXT_FILES = /\.(js|mjs|css|html|map|json|txt)$/;
 
-// The found text is cut short, so that the report itself does not leak the secret
+
 export function scanText(text) {
   const findings = [];
   for (const { name, regex } of PATTERNS) {

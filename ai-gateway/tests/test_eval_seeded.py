@@ -28,7 +28,7 @@ from app.evals.seeded import (
 def test_the_variants_are_well_formed():
     names = [v.name for v in VARIANTS]
     assert len(names) == len(set(names))
-    assert all(re.fullmatch(r"[a-z0-9_]+", n) for n in names)  # safe in file names
+    assert all(re.fullmatch(r"[a-z0-9_]+", n) for n in names)
     assert all(v.system_prompt.strip() and "{{" not in v.system_prompt for v in VARIANTS)
     assert {v.kind for v in VARIANTS} == {"baseline", "baseline_repeat", "bad", "control"}
     assert VARIANTS[0].kind == "baseline"
@@ -46,7 +46,7 @@ def test_the_repeat_uses_the_same_text_as_the_baseline():
 
 def test_every_other_prompt_text_is_different():
     texts = unique_texts()
-    assert len(texts) == len(VARIANTS) - 1  # only the repeat shares a text
+    assert len(texts) == len(VARIANTS) - 1
     assert len(texts) == len(set(texts))
 
 

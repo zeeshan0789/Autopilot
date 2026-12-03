@@ -34,7 +34,7 @@ def _file_name(model: str) -> str:
 
 class RouterModel:
     def __init__(self, models, params=None, rounds: int = DEFAULT_ROUNDS, min_minority: int = MIN_MINORITY, seed: int = 1):
-        self.models = list(models)  # cheapest first
+        self.models = list(models)
         self.params = {**DEFAULT_PARAMS, "seed": seed, **(params or {})}
         self.rounds = rounds
         self.min_minority = min_minority

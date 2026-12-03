@@ -19,7 +19,7 @@ def count(db, table):
         connection.close()
 
 
-# ---------- The database ----------
+
 
 
 def test_the_database_has_the_expected_data(db):
@@ -54,7 +54,7 @@ def test_the_rich_schema_adds_example_rows_and_values(db):
     assert "-- products.category is one of: 'camera'" in text
 
 
-# ---------- Extracting SQL from a reply ----------
+
 
 
 @pytest.mark.parametrize(
@@ -86,7 +86,7 @@ def test_a_reply_without_sql_gives_none(reply):
     assert (extraction.sql, extraction.declined) == (None, False)
 
 
-# ---------- The safety layer ----------
+
 
 
 def test_a_select_runs(db):

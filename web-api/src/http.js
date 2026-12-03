@@ -5,7 +5,7 @@ export class HttpError extends Error {
   }
 }
 
-// Express 4 does not catch rejected promises by itself
+
 export const wrap = (handler) => (req, res, next) =>
   Promise.resolve(handler(req, res, next)).catch(next);
 

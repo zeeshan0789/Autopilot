@@ -37,7 +37,7 @@ Rules:
 class JudgeConfig:
     model: str = "openai/gpt-oss-120b"
     base_url: str = "http://127.0.0.1:8000"
-    delay_seconds: float = 2.0  # pause after a real model call (free tier limits)
+    delay_seconds: float = 2.0
     retries: int = 3
     backoff_base: float = 2.0
     rubric_version: str = RUBRIC_VERSION
@@ -46,7 +46,7 @@ class JudgeConfig:
 @dataclass
 class JudgeResult:
     key: str
-    verdict: str | None  # "good", "bad", or None when no usable verdict was obtained
+    verdict: str | None
     reason: str = ""
     cached: bool = False
     error: str | None = None
@@ -57,7 +57,7 @@ def render_task(messages: list) -> str:
 
 
 def build_judge_messages(case: EvalCase, answer: str) -> list:
-    # An answer must not be able to close its own tag and speak to the judge
+
     safe_answer = answer.replace("</answer>", "<\\/answer>")
     parts = ["TASK:", "<task>", render_task(case.messages), "</task>"]
     if case.reference:

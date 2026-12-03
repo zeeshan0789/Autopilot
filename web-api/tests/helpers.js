@@ -32,8 +32,8 @@ export const makeUsers = () => ({
 
 const USER_LOOKUP = /select id, email, role, status, daily_request_limit, max_tokens_cap from users where id = \$1/;
 
-// A database that answers the user lookup from a table of users and everything else from a list of
-// [regex, result] pairs. It records every query, and a transaction just runs its statements in order.
+
+
 export function fakeDb(routes = [], users = makeUsers()) {
   const calls = [];
   const db = {

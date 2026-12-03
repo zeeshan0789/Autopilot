@@ -96,7 +96,7 @@ def test_a_request_without_a_prompt_is_unchanged(api_key, traces):
 def test_a_forced_version_is_applied_and_traced(api_key, traces):
     r = post(api_key, QUESTION, autopilot={"prompt": "qa", "version": 2})
     assert r.status_code == 200
-    assert answer(r) == f"Mock reply: {TEMPLATED}"  # the user template was applied
+    assert answer(r) == f"Mock reply: {TEMPLATED}"
     assert r.headers["x-autopilot-prompt"] == "qa:2"
     assert (traces[0].prompt_name, traces[0].prompt_version) == ("qa", 2)
 
@@ -162,4 +162,4 @@ def test_cache_never_mixes_answers_of_different_prompt_versions(api_key, cache):
     other = post(api_key, QUESTION, autopilot={"prompt": "qa", "version": 2})
     assert first.headers["x-autopilot-cache"] == "miss"
     assert again.headers["x-autopilot-cache"] == "hit"
-    assert other.headers["x-autopilot-cache"] == "miss"  # same words, different version
+    assert other.headers["x-autopilot-cache"] == "miss"

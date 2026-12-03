@@ -4,12 +4,12 @@ import jwt from "jsonwebtoken";
 export const hashPassword = (password) => bcrypt.hash(password, 10);
 export const checkPassword = (password, hash) => bcrypt.compare(password, hash);
 
-// Used when the email is unknown, so an unknown email and a wrong password take the same time
+
 export const DUMMY_HASH = bcrypt.hashSync("not-a-real-password", 10);
 
-// The token says only who the user is. The role and the status are read from the database on every
-// request, so a changed role or a suspension applies at once, and a role written into a token by
-// someone else means nothing.
+
+
+
 export function signToken(user, config) {
   return jwt.sign({ sub: String(user.id) }, config.jwtSecret, {
     algorithm: "HS256",
@@ -58,7 +58,7 @@ export function authenticate({ db, config }) {
   };
 }
 
-// Runs after authenticate, so req.user.role comes from the database
+
 export function requireAdmin(req, res, next) {
   return req.user?.role === "admin"
     ? next()

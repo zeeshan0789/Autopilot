@@ -17,7 +17,7 @@ export default function Login() {
   useEffect(() => {
     api("/api/auth/config")
       .then((config) => setSignupMode(config.signup_mode))
-      .catch(() => {}); // the login page works without it
+      .catch(() => {});
   }, []);
 
   if (user) return <Navigate to="/" replace />;

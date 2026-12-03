@@ -89,7 +89,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0 # the whole history, not only the last commit
+          fetch-depth: 0
       - name: Scan the whole git history for secrets
         uses: gitleaks/gitleaks-action@v2
         env:
@@ -97,7 +97,7 @@ jobs:
 
   audit:
     runs-on: ubuntu-latest
-    continue-on-error: true # a report, it does not stop the build
+    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

@@ -56,6 +56,6 @@ def test_migrations_build_exactly_the_model_schema():
     try:
         config = alembic_config(scratch_url.render_as_string(hide_password=False))
         command.upgrade(config, "head")
-        command.check(config)  # raises if the models differ from the migrated schema
+        command.check(config)
     finally:
         asyncio.run(admin(f'DROP DATABASE IF EXISTS "{scratch_name}" WITH (FORCE)'))

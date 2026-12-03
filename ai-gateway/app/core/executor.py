@@ -72,7 +72,7 @@ async def execute_with_fallback(
     errors: list[ProviderError] = []
 
     for index, (provider, model) in enumerate(chain):
-        # Har provider ko apna model naam chahiye, isliye request ki copy
+
         req = request.model_copy(update={"model": model})
         try:
             response = await call_with_retry(provider, req, max_retries=max_retries)

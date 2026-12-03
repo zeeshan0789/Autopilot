@@ -35,7 +35,7 @@ def test_predictions_separate_the_classes_and_generalize():
 def test_a_model_without_enough_failures_gets_only_its_pass_rate():
     X, passed = data()
     y = np.ones(len(X), dtype=int)
-    y[:5] = 0  # 5 failures are too few to learn from
+    y[:5] = 0
     router = RouterModel(MODELS).fit(X, {"org/cheap": y, "strong": passed["strong"]})
     assert router.boosters == {}
     assert router.predict(X)["org/cheap"] == pytest.approx(np.full(len(X), 196 / 202))
@@ -65,7 +65,7 @@ def test_a_saved_model_predicts_the_same(tmp_path):
     router = RouterModel(MODELS).fit(X, passed, feature_names=["a", "b", "c"])
     router.save(tmp_path / "router", {"tau": 0.9})
 
-    assert (tmp_path / "router" / "org_cheap.txt").exists()  # the "/" of the model name is not a folder
+    assert (tmp_path / "router" / "org_cheap.txt").exists()
     loaded, meta = RouterModel.load(tmp_path / "router")
     assert meta["tau"] == 0.9 and meta["feature_names"] == ["a", "b", "c"]
     assert loaded.models == MODELS

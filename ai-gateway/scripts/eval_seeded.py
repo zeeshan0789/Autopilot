@@ -65,7 +65,7 @@ async def fetch_mapping(create: bool) -> dict:
                                 prompt_id=prompt.id,
                                 version=number,
                                 system_prompt=text,
-                                weight=0,  # never served by chance, only forced by the eval
+                                weight=0,
                                 notes="seeded eval",
                             )
                         )
@@ -99,7 +99,7 @@ def do_run(args) -> None:
 
     print(f"{len(cases)} cases per run, {len(selected)} runs, model {args.model}")
     if args.wait > 0:
-        time.sleep(args.wait)  # the gateway caches prompt lookups for a few seconds
+        time.sleep(args.wait)
 
     for variant in selected:
         path = os.path.join(args.runs_dir, f"{run_name(variant)}.json")

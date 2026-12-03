@@ -45,7 +45,7 @@ def test_repeats_are_identical_and_rewordings_keep_the_original_text(cases):
         if item.kind == "paraphrase":
             assert item.messages != base.messages
             assert base.messages[-1]["content"] in item.messages[-1]["content"]
-            assert item.messages[:-1] == base.messages[:-1]  # a system prompt is untouched
+            assert item.messages[:-1] == base.messages[:-1]
 
 
 def test_all_three_rewordings_are_used(cases):

@@ -72,7 +72,7 @@ def post(key: str, content: str, model: str = "auto", **extra):
     )
 
 
-# ---------- Routing ----------
+
 
 
 def test_auto_is_routed_to_the_default_tier(api_key, traces):
@@ -82,9 +82,9 @@ def test_auto_is_routed_to_the_default_tier(api_key, traces):
     assert r.headers["x-autopilot-routed-model"] == "mock"
     assert r.headers["x-autopilot-model"] == "mock"
     t = traces[0]
-    assert t.requested_model == "auto"  # what the client asked for
-    assert t.routed_model == "mock"  # what the policy chose
-    assert t.served_model == "mock"  # who answered
+    assert t.requested_model == "auto"
+    assert t.routed_model == "mock"
+    assert t.served_model == "mock"
     assert t.policy_rule == "default"
 
 
@@ -99,7 +99,7 @@ def test_a_matching_rule_routes_to_another_tier(api_key, traces):
 
 def test_routed_model_that_fails_still_falls_back(api_key, traces):
     r = post(api_key, HARD)
-    assert r.headers["x-autopilot-model"] == "mock"  # the fallback answered
+    assert r.headers["x-autopilot-model"] == "mock"
     assert r.headers["x-autopilot-fallback"] == "true"
     t = traces[0]
     assert t.routed_model == "mock-down"
@@ -158,7 +158,7 @@ def test_stream_request_is_rejected_before_routing(api_key, traces):
     assert traces[0].policy_rule is None
 
 
-# ---------- Routing and the cache ----------
+
 
 
 @pytest.fixture
@@ -192,12 +192,12 @@ def test_an_answer_from_one_model_is_never_served_for_another_model(
     api_key, cache, monkeypatch, executor_calls
 ):
     """If the policy now sends the same prompt to a different model, the old answer is not reused."""
-    post(api_key, QUESTION)  # auto -> mock, answer cached for model "mock"
+    post(api_key, QUESTION)
 
     other = PolicyRouter(
         PolicySettings(tiers={"simple": "mock-429"}, default_tier="simple")
     )
     monkeypatch.setattr("app.api.chat.policy_router", other)
     r = post(api_key, QUESTION)
-    assert r.headers["x-autopilot-cache"] == "miss"  # different resolved model, different scope
+    assert r.headers["x-autopilot-cache"] == "miss"
     assert r.headers["x-autopilot-routed-model"] == "mock-429"

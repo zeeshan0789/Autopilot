@@ -35,7 +35,7 @@ ROUTER_DIR = BASE_DIR / "benchmarks" / "router"
 CASES_FILE = ROUTER_DIR / "cases.jsonl"
 OUTCOMES_FILE = ROUTER_DIR / "outcomes.jsonl"
 HANDWRITTEN_FILE = BASE_DIR / "benchmarks" / "eval_cases.jsonl"
-MODELS = ["qwen2.5:0.5b", "openai/gpt-oss-20b", "openai/gpt-oss-120b"]  # cheapest first
+MODELS = ["qwen2.5:0.5b", "openai/gpt-oss-20b", "openai/gpt-oss-120b"]
 
 
 def pct(value) -> str:

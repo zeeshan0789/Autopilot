@@ -13,7 +13,7 @@ sample (phase 2, step P2.6), not assumed.
 import re
 from dataclasses import dataclass
 
-# ---------- Numbers (digits and number words, in order of appearance) ----------
+
 
 _NUMBER_WORDS = {
     "zero": "0", "one": "1", "two": "2", "three": "3", "four": "4",
@@ -28,8 +28,8 @@ _NUMBER_WORDS = {
     "sixth": "6", "seventh": "7", "eighth": "8", "ninth": "9", "tenth": "10",
 }
 
-_GROUPED = r"\d{1,3}(?:,\d{3})+(?:\.\d+)?"  # 1,000 and 1,000.50
-_PLAIN = r"\d+(?:\.\d+)*"  # 2024, 3.11, 1.2.3 (digits inside words too: Q3)
+_GROUPED = r"\d{1,3}(?:,\d{3})+(?:\.\d+)?"
+_PLAIN = r"\d+(?:\.\d+)*"
 _WORDS = "|".join(sorted(_NUMBER_WORDS, key=len, reverse=True))
 _NUMBER_RE = re.compile(rf"\b(?:{_WORDS})\b|{_GROUPED}|{_PLAIN}", re.IGNORECASE)
 
@@ -46,7 +46,7 @@ def extract_numbers(text: str) -> list[str]:
     return numbers
 
 
-# ---------- Named entities (capitalization heuristic, no NLP library) ----------
+
 
 _WORD_RE = re.compile(r"[A-Za-z][A-Za-z0-9]*(?:['\u2019][A-Za-z]+)?")
 
@@ -60,8 +60,8 @@ def _words(text: str) -> set[str]:
         words.add(word)
     return words
 
-# Capitalized words that are not entities: question words, auxiliaries, pronouns
-# and common request verbs that start a sentence.
+
+
 _NOT_ENTITIES = {
     "what", "which", "who", "whom", "whose", "when", "where", "why", "how",
     "is", "are", "was", "were", "be", "been", "am", "do", "does", "did",
@@ -80,7 +80,7 @@ _NOT_ENTITIES = {
 
 
 def _looks_like_entity(token: str) -> bool:
-    # Capitalized (Paris, USD) or capitals inside (iPhone, OpenAI)
+
     return token[0].isupper() or any(c.isupper() for c in token[1:])
 
 
@@ -96,14 +96,14 @@ def extract_entities(text: str) -> set[str]:
     return entities
 
 
-# ---------- Negations ----------
+
 
 _NEGATION_WORDS = {
     "not", "no", "never", "none", "nobody", "nothing", "neither", "nor",
     "without", "cannot", "cant", "dont", "doesnt", "didnt", "isnt", "arent",
     "wasnt", "werent", "wont", "wouldnt", "shouldnt", "couldnt", "hasnt",
     "havent", "hadnt",
-    # Words that flip the meaning without being a plain negation
+
     "illegal", "unlawful", "unsafe", "false", "untrue", "incorrect",
     "impossible", "invalid", "unhealthy", "forbidden", "prohibited",
 }
@@ -118,7 +118,7 @@ def extract_negations(text: str) -> set[str]:
     return found
 
 
-# ---------- Time sensitive prompts (never cache) ----------
+
 
 _TIME_SENSITIVE_RE = re.compile(
     r"\b(?:today|tonight|tomorrow|yesterday|now|nowadays|currently|current|"
@@ -133,10 +133,10 @@ def is_time_sensitive(text: str) -> bool:
     """True when the answer depends on when it is asked (these must bypass the cache)."""
     return _TIME_SENSITIVE_RE.search(text) is not None
 
-# ---------- Style words ----------
 
-# Words that change how long or in what form the answer should be. "What is X?" and
-# "Explain X briefly" are about the same thing but need different answers.
+
+
+
 _STYLE_WORDS = {
     "brief", "briefly", "short", "shorter", "shortest", "concise", "concisely",
     "detailed", "detail", "details", "thorough", "thoroughly", "comprehensive",
@@ -148,7 +148,7 @@ _STYLE_WORDS = {
 def extract_style_words(text: str) -> set[str]:
     return {w for w in _words(text) if w in _STYLE_WORDS}
 
-# ---------- Quoted text and content words ----------
+
 
 _QUOTED_RE = re.compile(
     r"""(?<!\w)'([^'\n]{1,80})'(?!\w)|"([^"\n]{1,80})"|\u2018([^\u2019\n]{1,80})\u2019|\u201c([^\u201d\n]{1,80})\u201d"""
@@ -164,7 +164,7 @@ def extract_quoted(text: str) -> list[str]:
     return spans
 
 
-# Words that carry no task information. Everything else is a content word.
+
 _FILLER = {
     "please", "thanks", "thank", "kindly", "hi", "hey", "you", "your", "i", "my", "me", "us", "we",
     "could", "would", "can", "will", "shall", "tell", "answer", "this", "that", "these", "those",
@@ -180,20 +180,20 @@ def content_words(text: str) -> set[str]:
     return {word for word in _words(text) if word not in _FILLER}
 
 
-# ---------- The guard and the final decision ----------
+
 
 
 @dataclass(frozen=True)
 class GuardResult:
     ok: bool
-    reason: str  # "ok", "number_mismatch", "entity_mismatch", "negation_mismatch"
+    reason: str
 
 def check_guard(new_text: str, cached_text: str, strict_words: bool = False) -> GuardResult:
     if extract_numbers(new_text) != extract_numbers(cached_text):
         return GuardResult(False, "number_mismatch")
 
-    # A name written in capitals on one side and in lowercase on the other is the same
-    # name, so each name must appear (in any case) as a word in the other text
+
+
     new_entities = extract_entities(new_text)
     cached_entities = extract_entities(cached_text)
     if not (new_entities <= _words(cached_text) and cached_entities <= _words(new_text)):
@@ -205,8 +205,8 @@ def check_guard(new_text: str, cached_text: str, strict_words: bool = False) -> 
         return GuardResult(False, "style_mismatch")
     if extract_quoted(new_text) != extract_quoted(cached_text):
         return GuardResult(False, "quoted_mismatch")
-    # Strict mode: any other changed word blocks the hit. It catches a swapped lowercase noun
-    # ("fruits" against "colors") but it also blocks real paraphrases.
+
+
     if strict_words and content_words(new_text) != content_words(cached_text):
         return GuardResult(False, "content_mismatch")
     return GuardResult(True, "ok")
@@ -216,7 +216,7 @@ def check_guard(new_text: str, cached_text: str, strict_words: bool = False) -> 
 @dataclass(frozen=True)
 class CacheDecision:
     hit: bool
-    # "hit", "below_threshold", "number_mismatch", "entity_mismatch", "negation_mismatch"
+
     reason: str
     similarity: float
 

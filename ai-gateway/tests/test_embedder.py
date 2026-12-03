@@ -16,7 +16,7 @@ class NewNameModel:
 def test_dimension_works_with_old_and_new_sentence_transformers_names():
     for model in (OldNameModel(), NewNameModel()):
         embedder = Embedder()
-        embedder._model = model  # skip loading the real model
+        embedder._model = model
         assert embedder.dimension == 384
 
 
@@ -33,5 +33,5 @@ def test_real_model_ranks_paraphrase_above_unrelated():
 
     assert a.shape == (384,)
     assert a.dtype == np.float32
-    assert abs(float(np.linalg.norm(a)) - 1.0) < 1e-3  # normalized
+    assert abs(float(np.linalg.norm(a)) - 1.0) < 1e-3
     assert float(np.dot(a, paraphrase)) > float(np.dot(a, unrelated))

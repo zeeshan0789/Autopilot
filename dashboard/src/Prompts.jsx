@@ -210,7 +210,7 @@ function PromptCard({ prompt, isAdmin, onChanged }) {
 }
 
 export default function Prompts() {
-  const isAdmin = true; // every user manages the prompts of their own account
+  const isAdmin = true;
   const [hours, setHours] = useState(24);
   const prompts = useFetch("/api/prompts");
   const stats = useFetch("/api/stats/prompts", { hours });

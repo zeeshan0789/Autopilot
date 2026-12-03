@@ -53,7 +53,7 @@ CASES_FILE = BENCH / "router" / "cases.jsonl"
 OUTCOMES_FILE = BENCH / "router" / "outcomes.jsonl"
 HANDWRITTEN_FILE = BENCH / "eval_cases.jsonl"
 MODEL_DIR = BASE_DIR / "models" / "router"
-MODELS = ["qwen2.5:0.5b", "openai/gpt-oss-20b", "openai/gpt-oss-120b"]  # cheapest first
+MODELS = ["qwen2.5:0.5b", "openai/gpt-oss-20b", "openai/gpt-oss-120b"]
 GUARDED = "ML router + novelty guard"
 
 
@@ -155,7 +155,7 @@ def main() -> None:
 
     names = list(FEATURE_NAMES)
     if args.embed_dims > 0:
-        mean, components = fit_pca(embeddings["train"], args.embed_dims)  # fit on the training cases only
+        mean, components = fit_pca(embeddings["train"], args.embed_dims)
         for key, dataset in (("train", train), ("test", test), ("hand", hand)):
             dataset.X = np.hstack([dataset.X, apply_pca(embeddings[key], mean, components)])
         names += [f"pc{i + 1}" for i in range(args.embed_dims)]
@@ -185,7 +185,7 @@ def main() -> None:
     kinds = ", ".join(f"{short(m)} {'learned' if m in router.boosters else 'only its overall pass rate'}" for m in models)
     print(f"\n2. Final model trained on all {len(train)} training cases: {kinds}")
 
-    # The novelty guard: how much does a prompt have to look like the training prompts?
+
     familiar, unfamiliar = leave_family_out_similarity(embeddings["train"], np.array(families))
     sim_threshold = choose_similarity_threshold(unfamiliar, args.abstain_share)
     test_sims = nearest_similarity(embeddings["test"], embeddings["train"])

@@ -250,7 +250,7 @@ describe("guessing the login", () => {
     await request(app).post("/api/auth/login").send({ email: "a@example.com", password: "right-password" });
     await wrongLogin(app, "a@example.com");
     await wrongLogin(app, "a@example.com");
-    expect((await wrongLogin(app, "a@example.com")).status).toBe(401); // the count started again
+    expect((await wrongLogin(app, "a@example.com")).status).toBe(401);
     expect((await wrongLogin(app, "b@example.com")).status).toBe(401);
   });
 

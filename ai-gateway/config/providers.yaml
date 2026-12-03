@@ -3,13 +3,13 @@ providers:
     type: mock
     models: ["mock"]
 
-  # Test ke liye: hamesha fail hone wala provider
+
   - name: mock-down
     type: mock
     mode: error
     models: ["mock-down", "mock-dead"]
 
-  # Test ke liye: hamesha 429 dene wala provider
+
   - name: mock-429
     type: mock
     mode: rate_limit
@@ -28,7 +28,7 @@ providers:
     models: ["openai/gpt-oss-20b", "openai/gpt-oss-120b"]
     timeout: 30
 
-# model fail ho to is order mein agle models try honge
+
 fallbacks:
   "openai/gpt-oss-120b": ["openai/gpt-oss-20b", "qwen2.5:0.5b"]
   "openai/gpt-oss-20b": ["qwen2.5:0.5b"]

@@ -32,7 +32,7 @@ class StubCacheService:
 def start_app(monkeypatch, service):
     monkeypatch.setattr("app.main.cache_service", service)
     monkeypatch.setattr("app.main.limiter", StubLimiter())
-    with TestClient(app) as client:  # runs startup and shutdown
+    with TestClient(app) as client:
         return client.get("/health").status_code
 
 

@@ -4,7 +4,7 @@ from sentence_transformers import SentenceTransformer, util
 
 MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
 
-# (text A, text B, what we expect)
+
 PAIRS = [
     ("What is the capital of France?", "Which city is the capital of France?", "paraphrase: same answer"),
     ("How do I reset my password?", "I forgot my password, how can I change it?", "paraphrase: same answer"),

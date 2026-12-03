@@ -17,7 +17,7 @@ from app.schemas.openai import (
 
 
 def count_words(text: str) -> int:
-    # Asli tokenizer nahi, bas ek mota andaza
+
     return len(text.split())
 
 
@@ -30,9 +30,9 @@ class MockProvider(BaseProvider):
         fail_first: int = 0,
     ):
         super().__init__(name)
-        self.mode = mode  # ok, error, rate_limit, timeout
-        self.delay = delay  # slow response simulate karne ke liye (seconds)
-        self.fail_first = fail_first  # pehli N calls waqti error dein
+        self.mode = mode
+        self.delay = delay
+        self.fail_first = fail_first
         self._calls = 0
 
     async def chat(self, request: ChatCompletionRequest) -> ChatCompletionResponse:

@@ -22,7 +22,7 @@ def test_default_urls_use_ipv4_loopback():
 @pytest.mark.integration
 def test_trace_roundtrip_with_real_postgres(monkeypatch):
     async def run():
-        # Fresh engine inside this event loop (the app's global engine is bound to another one)
+
         engine = create_async_engine(DATABASE_URL, connect_args={"timeout": 3})
         Session = async_sessionmaker(engine, expire_on_commit=False)
 
@@ -60,7 +60,7 @@ def test_trace_roundtrip_with_real_postgres(monkeypatch):
                 assert row.status == "success"
                 assert row.estimated_cost_usd == Decimal("0.0000086")
 
-                # The ORM hides the difference between JSON null and SQL NULL, so ask SQL directly
+
                 is_sql_null = (
                     await session.execute(
                         text(
@@ -94,7 +94,7 @@ def test_rate_limiter_with_real_redis():
             await limiter.client.aclose()
             pytest.skip(f"Redis not reachable ({type(e).__name__}); run docker compose up -d")
 
-        # Fixed window: avoid running across a minute boundary
+
         seconds_into_minute = time.time() % 60
         if seconds_into_minute > 55:
             await asyncio.sleep(61 - seconds_into_minute)
@@ -122,7 +122,7 @@ def test_provider_base_urls_use_ipv4_loopback():
 @pytest.mark.integration
 def test_cache_fields_roundtrip_with_real_postgres(monkeypatch):
     async def run():
-        # Fresh engine inside this event loop (the app's global engine is bound to another one)
+
         engine = create_async_engine(DATABASE_URL, connect_args={"timeout": 3})
         Session = async_sessionmaker(engine, expire_on_commit=False)
 

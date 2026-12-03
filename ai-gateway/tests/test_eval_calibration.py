@@ -34,7 +34,7 @@ def test_kappa_values():
     assert cohens_kappa(20, 5, 5, 20) == pytest.approx(0.6)
     assert cohens_kappa(25, 0, 0, 25) == pytest.approx(1.0)
     assert cohens_kappa(10, 10, 10, 10) == pytest.approx(0.0)
-    assert cohens_kappa(5, 0, 0, 0) is None  # one class only
+    assert cohens_kappa(5, 0, 0, 0) is None
     assert cohens_kappa(0, 0, 0, 0) is None
 
 
@@ -74,7 +74,7 @@ def test_the_kappa_interval_is_deterministic_and_contains_the_estimate():
     assert first == bootstrap_kappa_interval(data, seed=3)
     low, high = first
     assert low < 0.8 < high
-    assert low > 0.4  # 50 labels with this agreement cannot be consistent with chance
+    assert low > 0.4
 
 
 def test_the_interval_is_wider_with_fewer_labels():
@@ -102,7 +102,7 @@ def test_a_calibration_only_counts_for_the_same_judge_and_rubric():
     assert not is_trusted(calibrate(pairs(15, 10, 10, 15), "judge", "v1"), "judge", "v1")
 
 
-# ---------- Matching labels to answers ----------
+
 
 
 def case(case_id):
@@ -121,10 +121,10 @@ def label(run, case_id, text, value="good"):
 def test_labels_are_matched_to_the_answers_they_were_given_for():
     run = run_with("a", {"c1": "one", "c2": "two", "c3": "three"})
     labels = [
-        label("a", "c1", "one"),  # fine
-        label("a", "c2", "an older answer"),  # the answer changed since: stale
-        label("gone", "c3", "three"),  # run missing
-        label("a", "ghost", "x"),  # case missing
+        label("a", "c1", "one"),
+        label("a", "c2", "an older answer"),
+        label("gone", "c3", "three"),
+        label("a", "ghost", "x"),
     ]
     items, stale, missing = collect_labeled(labels, {"a": run}, [case("c1"), case("c2"), case("c3")])
     assert [(item[0]["id"], item[2]) for item in items] == [("c1", "one")]

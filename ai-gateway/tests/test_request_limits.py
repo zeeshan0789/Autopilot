@@ -60,7 +60,7 @@ def test_too_many_messages_are_refused():
 
 
 def test_too_many_characters_in_all_are_refused():
-    enforce_request_limits(request_of(messages=2, characters=25), LEGACY)  # exactly 50
+    enforce_request_limits(request_of(messages=2, characters=25), LEGACY)
     assert refused(request_of(messages=2, characters=26)).status_code == 413
 
 
@@ -75,7 +75,7 @@ def test_the_limit_of_the_account_is_checked_first():
     assert "this account" in error.detail and "100" in error.detail
     assert "this account" in refused(request_of(max_tokens=5000), OWNED).detail
     enforce_request_limits(request_of(max_tokens=100), OWNED)
-    enforce_request_limits(request_of(), OWNED)  # no max_tokens at all is fine
+    enforce_request_limits(request_of(), OWNED)
 
 
 def post(key, messages=None, **extra):

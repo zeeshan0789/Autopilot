@@ -98,7 +98,7 @@ def test_a_fallback_that_never_clears_is_invalid_not_scored():
     result = run_result.results[0]
     assert (result.status, result.attempts) == ("invalid", 3)
     assert "fallback" in result.error
-    assert len(sleeps) == 2  # no pointless wait after the last attempt
+    assert len(sleeps) == 2
 
 
 def test_fallback_answers_can_be_allowed():
@@ -146,7 +146,7 @@ def test_a_bad_request_is_an_error_without_retries():
 def test_cases_are_paced():
     run_result, sleeps = run([case("a"), case("b"), case("c")], Gateway(ok), delay_seconds=1.5)
     assert len(run_result.results) == 3
-    assert sleeps == [1.5, 1.5]  # between cases, not after the last one
+    assert sleeps == [1.5, 1.5]
 
 
 def test_progress_is_reported():

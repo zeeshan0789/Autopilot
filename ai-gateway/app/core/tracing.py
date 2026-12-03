@@ -8,7 +8,7 @@ from app.db.session import SessionLocal
 
 logger = logging.getLogger("autopilot.tracing")
 
-# Keep references to running tasks so they are not garbage collected mid-flight
+
 _pending: set[asyncio.Task] = set()
 
 
@@ -21,7 +21,7 @@ class TraceData:
     provider: str | None = None
     fallback_used: bool = False
     failed_attempts: list[dict] | None = None
-    status: str = "success"  # success or error
+    status: str = "success"
     http_status: int = 200
     error: str | None = None
     prompt_tokens: int | None = None
@@ -30,24 +30,24 @@ class TraceData:
     estimated_cost_usd: Decimal | None = None
     latency_ms: int | None = None
 
-    # Semantic cache (None when the request never reached the cache step)
-    cache_status: str | None = None  # hit, miss, blocked, bypass
+
+    cache_status: str | None = None
     cache_reason: str | None = None
     cache_similarity: float | None = None
     cache_entry_id: str | None = None
     saved_tokens: int | None = None
     saved_cost_usd: Decimal | None = None
-    # Routing policy: what the client asked for is in requested_model
-    routed_model: str | None = None  # the model the policy chose (before any fallback)
-    policy_rule: str | None = None  # rule name, "default", "explicit" or "policy_error"
+
+    routed_model: str | None = None
+    policy_rule: str | None = None
     prompt_name: str | None = None
     prompt_version: int | None = None
-    # Learned router (None when it was not consulted)
+
     ml_pick: str | None = None
     ml_status: str | None = None
     ml_prob: float | None = None
     ml_similarity: float | None = None
-    user_id: int | None = None  # the owner of the key
+    user_id: int | None = None
 
 
 async def record_trace(data: TraceData) -> None:

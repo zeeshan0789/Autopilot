@@ -2,10 +2,10 @@ import { Router } from "express";
 import { parse, wrap } from "../http.js";
 import { bucketSchema, dimensionSchema, hoursSchema } from "../validation.js";
 
-// Provider calls are the requests that were not answered from the cache
+
 const PROVIDER_CALL = "status = 'success' and cache_status is distinct from 'hit'";
 
-// The last parameter of every query is the user: a number limits the numbers to that user, null means everybody
+
 const OVERVIEW_SQL = `
 select
   count(*) as requests,
@@ -54,7 +54,7 @@ where prompt_name is not null and created_at >= now() - make_interval(hours => $
 group by prompt_name, prompt_version
 order by prompt_name, prompt_version`;
 
-// Only these expressions can be grouped by (never user supplied SQL)
+
 const DIMENSIONS = {
   provider: "coalesce(provider, 'none')",
   model: "coalesce(served_model, 'none')",
@@ -66,7 +66,7 @@ const DIMENSIONS = {
 const num = (value) => (value === null || value === undefined ? null : Number(value));
 const ratio = (part, whole) => (whole > 0 ? part / whole : null);
 
-// platform false: the numbers of the logged in user. platform true: everybody (mounted for admins only).
+
 export function statsRoutes({ db, platform = false }) {
   const router = Router();
   const scope = (req) => (platform ? null : req.user.id);
@@ -98,7 +98,7 @@ export function statsRoutes({ db, platform = false }) {
           hit_rate: ratio(hits, consulted),
         },
         tokens: { used: Number(r.tokens_used), saved: Number(r.tokens_saved) },
-        // Estimated at list prices, not real spend
+
         cost: { spent_usd: spent, saved_usd: saved, saving_pct: ratio(saved, spent + saved) },
         latency_ms: {
           avg: num(r.avg_latency_ms),

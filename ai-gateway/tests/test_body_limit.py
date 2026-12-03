@@ -24,7 +24,7 @@ def make_app(limit=100):
 def test_a_body_within_the_limit_passes():
     app, _ = make_app()
     client = TestClient(app)
-    assert client.post("/echo", content=b"x" * 100).json() == {"size": 100}  # exactly the limit
+    assert client.post("/echo", content=b"x" * 100).json() == {"size": 100}
 
 
 def test_a_body_that_declares_too_much_is_refused_before_the_application_sees_it():
@@ -54,7 +54,7 @@ def run_asgi(app, chunks):
 
 def test_a_body_sent_in_chunks_is_refused_as_soon_as_it_is_too_large():
     app, _ = make_app(limit=100)
-    sent = run_asgi(app, [b"x" * 40] * 5)  # 200 bytes, no Content-Length
+    sent = run_asgi(app, [b"x" * 40] * 5)
     assert sent[0]["status"] == 413
 
 

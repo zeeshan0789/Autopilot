@@ -37,10 +37,10 @@ def test_a_short_document_is_one_chunk():
 def test_a_long_document_is_split_into_whole_sentences_with_overlap():
     chunks = chunk_document(DOC, max_chars=45, overlap_sentences=1)
     assert len(chunks) > 1
-    assert all(re.search(r"[.!?]$", c.text) for c in chunks)  # no sentence is cut
+    assert all(re.search(r"[.!?]$", c.text) for c in chunks)
     for first, second in zip(chunks, chunks[1:]):
         last_sentence = split_sentences(first.text)[-1]
-        assert split_sentences(second.text)[0] == last_sentence  # the neighbours share a sentence
+        assert split_sentences(second.text)[0] == last_sentence
 
 
 def test_without_overlap_no_sentence_repeats():

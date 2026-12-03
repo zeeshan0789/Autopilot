@@ -16,8 +16,8 @@ from app.settings import BASE_DIR
 
 logger = logging.getLogger("autopilot.auth")
 
-# The old file based key store. The gateway now uses Postgres (DbKeyStore). The file
-# is only read by scripts/import_keys.py and by tests.
+
+
 KEYS_FILE = BASE_DIR / "data" / "api_keys.json"
 
 
@@ -27,13 +27,13 @@ def hash_key(key: str) -> str:
 
 @dataclass
 class ApiKeyInfo:
-    key_id: str  # first 8 characters of the hash, used in traces and cache namespaces
+    key_id: str
     name: str
     rate_limit_per_min: int
-    user_id: int | None = None  # the owner, None for keys that have no owner
-    daily_request_limit: int | None = None  # None: no daily quota
-    max_tokens_cap: int | None = None  # None: no cap
-    is_admin: bool = False  # administrators are not counted in the platform wide daily limit
+    user_id: int | None = None
+    daily_request_limit: int | None = None
+    max_tokens_cap: int | None = None
+    is_admin: bool = False
 
 class AuthUnavailable(Exception):
     """The key store could not be reached, so the key cannot be checked."""
@@ -122,7 +122,7 @@ class DbKeyStore:
             raise AuthUnavailable(str(e)) from e
 
         if len(self._cache) >= self.max_cached:
-            self._cache.clear()  # bounded memory, even under a flood of random keys
+            self._cache.clear()
         self._cache[key_hash] = (now, info)
         return info
 
@@ -141,7 +141,7 @@ class DbKeyStore:
         if not key.active:
             return None
         if user is not None and user.status != "active":
-            return None  # the keys of a suspended user stop working
+            return None
         return ApiKeyInfo(
             key_id=key.key_id,
             name=key.name,

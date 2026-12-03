@@ -16,7 +16,7 @@ from app.evals.labels import answer_sha
 from app.metrics.cache_eval import wilson_interval
 
 TRUST_MIN_KAPPA = 0.6
-TRUST_MIN_SPECIFICITY = 0.7  # of the answers the human called bad, how many the judge also called bad
+TRUST_MIN_SPECIFICITY = 0.7
 MIN_LABELS = 30
 MIN_PER_CLASS = 5
 
@@ -43,7 +43,7 @@ def cohens_kappa(tp: int, fp: int, fn: int, tn: int) -> float | None:
     observed = (tp + tn) / n
     expected = ((tp + fn) / n) * ((tp + fp) / n) + ((fp + tn) / n) * ((fn + tn) / n)
     if expected == 1.0:
-        return None  # only one class everywhere, kappa is undefined
+        return None
     return (observed - expected) / (1 - expected)
 
 
@@ -76,11 +76,11 @@ class Calibration:
     kappa_interval: tuple | None
     human_good_rate: float | None
     judge_good_rate: float | None
-    sensitivity: float | None  # of the answers the human called good, how many the judge also called good
+    sensitivity: float | None
     specificity: float | None
     unparsable: int
     trusted: bool
-    reasons: list = field(default_factory=list)  # why the judge is not trusted
+    reasons: list = field(default_factory=list)
     created_at: str = ""
 
 
@@ -168,7 +168,7 @@ def collect_labeled(labels: list[dict], runs_by_name: dict, cases: list):
     """
     by_id = {c.id: c for c in cases}
     latest = {}
-    for label in labels:  # a later label for the same answer replaces an earlier one
+    for label in labels:
         latest[(label["run"], label["id"], label["answer_sha"])] = label
 
     items, stale, missing = [], 0, 0

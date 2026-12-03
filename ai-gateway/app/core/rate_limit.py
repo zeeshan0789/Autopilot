@@ -18,12 +18,12 @@ class RateLimitResult:
     allowed: bool
     limit: int
     remaining: int
-    retry_after: int  # seconds, agli window shuru hone tak
+    retry_after: int
 
 
 class RedisRateLimiter:
     def __init__(self, url: str, window_seconds: int = 60):
-        # Timeout chhota: Redis band ho to request na atke
+
         self.client = aioredis.from_url(
             url, socket_connect_timeout=1, socket_timeout=1
         )
@@ -37,10 +37,10 @@ class RedisRateLimiter:
         try:
             async with self.client.pipeline(transaction=True) as pipe:
                 pipe.incr(redis_key)
-                pipe.expire(redis_key, self.window * 2)  # purana counter khud saaf
+                pipe.expire(redis_key, self.window * 2)
                 count, _ = await pipe.execute()
         except (RedisError, OSError) as e:
-            # fail-open: Redis na chale to bhi gateway chalta rahe
+
             logger.warning("rate limiter: Redis nahi chala (%s), request guzar di", e)
             return RateLimitResult(True, limit, limit, 0)
 
@@ -77,7 +77,7 @@ async def enforce_rate_limit(
 
     for name, value in headers.items():
         response.headers[name] = value
-    # The daily quota of the owner (keys without an owner have none)
+
     if api_key.user_id is not None and api_key.daily_request_limit:
         quota = await quota_limiter.consume(api_key.user_id, api_key.daily_request_limit)
         response.headers["X-Quota-Limit"] = str(quota.limit)
@@ -92,7 +92,7 @@ async def enforce_rate_limit(
                     "Retry-After": str(quota.retry_after),
                 },
             )
-    # All members share one daily limit, so that a crowd of accounts cannot use up the free model quota
+
     if api_key.user_id is not None and not api_key.is_admin and PLATFORM_DAILY_LIMIT > 0:
         shared = await quota_limiter.consume_platform(PLATFORM_DAILY_LIMIT)
         if not shared.allowed:

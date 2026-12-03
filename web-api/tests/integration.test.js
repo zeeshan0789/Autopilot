@@ -7,7 +7,7 @@ import { createDb, DEFAULT_DATABASE_URL } from "../src/db.js";
 import { createRateLimiter } from "../src/rateLimit.js";
 import { config as baseConfig } from "./helpers.js";
 
-// These tests use the real database of docker compose. They skip themselves when it is not running.
+
 const db = createDb(process.env.DATABASE_URL ?? DEFAULT_DATABASE_URL);
 const reachable = await db.query("select 1").then(
   () => true,
@@ -30,8 +30,8 @@ async function addUser(name, role) {
   ids[name] = rows[0].id;
 }
 
-// The table of traces belongs to the gateway: fill every required column that has no default
-// in the database (some defaults live in the Python code), with a value that fits its type
+
+
 async function insertTrace(overrides) {
   const { rows } = await db.query(
     `select column_name, data_type from information_schema.columns
@@ -62,7 +62,7 @@ afterAll(async () => {
   if (reachable) {
     const mine = "select id from users where email like $1";
     await db.query(`delete from traces where user_id in (${mine})`, [`it-${tag}-%`]);
-    await db.query("delete from users where email like $1", [`it-${tag}-%`]); // keys and prompts go with them
+    await db.query("delete from users where email like $1", [`it-${tag}-%`]);
   }
   await db.close();
 });

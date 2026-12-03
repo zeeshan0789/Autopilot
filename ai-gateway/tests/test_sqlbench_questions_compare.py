@@ -69,7 +69,7 @@ def test_questions_survive_writing_and_loading(questions, tmp_path):
     assert load_questions(tmp_path / "q.jsonl") == questions
 
 
-# ---------- Comparing results ----------
+
 
 
 def test_the_same_rows_in_another_order_match_unless_the_order_matters():

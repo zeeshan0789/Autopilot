@@ -18,7 +18,7 @@ import sys
 from app.evals.cases import load_cases
 from app.evals.runner import EvalAbort, RunConfig, run_cases, save_run
 from app.evals.scoring import score_run, summary_lines
-from app.settings import BASE_DIR  # importing settings also loads ai-gateway/.env
+from app.settings import BASE_DIR
 
 
 def parse_variables(items: list[str]) -> dict:

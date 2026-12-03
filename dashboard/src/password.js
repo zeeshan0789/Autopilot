@@ -1,6 +1,6 @@
 const LABELS = ["too short", "weak", "fair", "good", "strong"];
 
-// What the server requires is only the length. These are hints for the person who is typing.
+
 export function passwordProblems(password) {
   const problems = [];
   if (password.length < 10) problems.push("use at least 10 characters");

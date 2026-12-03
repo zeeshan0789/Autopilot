@@ -16,7 +16,7 @@ export function createApp({
   config,
   loginLimiter,
   signupLimiter,
-  // 10 wrong passwords for one account in 15 minutes block that account for the rest of the window
+
   accountFailures = createFailureTracker({ windowMs: 15 * 60 * 1000, max: 10 }),
 }) {
   const app = express();
@@ -36,7 +36,7 @@ export function createApp({
 
   app.use("/api/auth", authRoutes({ db, config, loginLimiter, signupLimiter, accountFailures }));
 
-  // Everything below needs a valid login. The user is read from the database on every request.
+
   const api = express.Router();
   api.use(authenticate({ db, config }));
   api.get("/me", (req, res) => res.json(req.user));
@@ -44,7 +44,7 @@ export function createApp({
   api.use("/prompts", promptsRoutes({ db, config }));
   api.use("/stats", statsRoutes({ db }));
   api.use("/traces", tracesRoutes({ db }));
-  // The guard is on the mount point: whatever path follows /api/admin, a member gets 403
+
   api.use("/admin", requireAdmin, adminRoutes({ db }));
   app.use("/api", api);
 

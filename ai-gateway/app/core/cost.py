@@ -10,7 +10,7 @@ ONE_MILLION = Decimal(1_000_000)
 
 class PriceTable:
     def __init__(self, models: dict):
-        # float nahi, Decimal: paison ke hisab mein chhoti galtiyan jama na hon
+
         self._prices = {
             name: (Decimal(str(entry["input"])), Decimal(str(entry["output"])))
             for name, entry in models.items()

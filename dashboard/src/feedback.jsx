@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Button, inputClass } from "./components.jsx";
 
-// ---------- Toasts: a short message after an action ----------
+
 
 const ToastContext = createContext({ success: () => {}, error: () => {} });
 export const useToast = () => useContext(ToastContext);
@@ -55,7 +55,7 @@ export function ToastProvider({ children }) {
   );
 }
 
-// ---------- Dialogs: confirm() and ask(), with promises, instead of window.confirm and window.prompt ----------
+
 
 const DialogContext = createContext({ confirm: async () => false, ask: async () => null });
 export const useDialog = () => useContext(DialogContext);

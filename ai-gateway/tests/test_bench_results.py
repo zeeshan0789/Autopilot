@@ -11,7 +11,7 @@ def item(i, kind="unique", passed=True, status="ok", latency=100.0, cost=0.0, ca
 ITEMS = [
     item(1, latency=1000, cost=1e-4, cache="miss"),
     item(2, "repeat", latency=20, cache="hit"),
-    item(3, "repeat", passed=False, latency=25, cache="hit"),  # a wrong answer from the cache
+    item(3, "repeat", passed=False, latency=25, cache="hit"),
     item(4, status="error", latency=50, outage=True),
     item(5, latency=3000, cost=1e-6, fallback=True, outage=True),
     item(6, "paraphrase", passed=False, latency=900, cost=1e-4, cache="miss"),
@@ -33,7 +33,7 @@ def test_summary_counts():
     assert s.correct_outside_outage == 0.5 and s.correct_in_outage == 0.5
     assert (s.cache_hits, s.wrong_hits) == (2, 1)
     assert (s.fallbacks, s.fallbacks_in_outage) == (1, 1)
-    assert (s.latency_p50, s.latency_p95) == (900, 3000)  # errors have no latency in the percentiles
+    assert (s.latency_p50, s.latency_p95) == (900, 3000)
     assert s.total_cost == pytest.approx(2.01e-4) and s.avg_cost == pytest.approx(3.35e-5)
     low, high = s.correct_interval
     assert low < 0.5 < high
@@ -45,7 +45,7 @@ def test_an_empty_run_has_no_rates():
 
 
 def test_paired_difference():
-    direct = [item(i, passed=(i % 2 == 0)) for i in range(40)]  # half correct
+    direct = [item(i, passed=(i % 2 == 0)) for i in range(40)]
     better = [item(i, passed=True) for i in range(40)]
     result = paired_difference(direct, better)
     assert result["mean"] == pytest.approx(0.5)
@@ -77,12 +77,12 @@ def entry(i, base, answer, passed, cache="miss", kind="unique", outage=False):
 
 def test_wrong_cache_answers_are_told_apart():
     items = [
-        entry(1, "A", "x", False),  # the provider answered A wrongly (and the cache kept it)
-        entry(2, "A", "x", False, cache="hit", kind="repeat"),  # the same prompt again: a repeat of that wrong answer
+        entry(1, "A", "x", False),
+        entry(2, "A", "x", False, cache="hit", kind="repeat"),
         entry(3, "B", "y", True),
-        entry(4, "C", "y", False, cache="hit"),  # prompt C got the answer written for B
-        entry(5, "D", "zzz", False, cache="hit"),  # nobody ever gave this answer
-        entry(6, "A", "x", True, cache="hit", kind="repeat"),  # a correct hit is not listed
+        entry(4, "C", "y", False, cache="hit"),
+        entry(5, "D", "zzz", False, cache="hit"),
+        entry(6, "A", "x", True, cache="hit", kind="repeat"),
     ]
     prompts = {f"w{i:03d}": f"prompt {i}" for i in range(1, 7)}
     wrong = classify_wrong_hits(items, prompts)

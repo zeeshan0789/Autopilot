@@ -55,7 +55,7 @@ def retained_share(similarities, threshold: float) -> float | None:
 
 def guarded_picks(probs: dict, order: list[str], tau: float, similarities, threshold: float, fallback_picks: list[str]) -> list[str]:
     """The router's pick for familiar prompts, the fallback policy's pick for the rest."""
-    from app.mlrouter.evaluate import choose_models  # imported here: evaluate does not need this module
+    from app.mlrouter.evaluate import choose_models
 
     router_picks = choose_models(probs, order, tau)
     return [

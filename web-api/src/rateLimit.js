@@ -1,4 +1,4 @@
-// A small fixed window limiter, kept in memory (enough for one server)
+
 export function createRateLimiter({ windowMs, max, now = Date.now }) {
   const hits = new Map();
   return (req, res, next) => {
@@ -21,8 +21,8 @@ export function createRateLimiter({ windowMs, max, now = Date.now }) {
   };
 }
 
-// Counts failures per key (for example per email), whatever address they come from. After `max`
-// failures inside the window the key is blocked until the window ends. A success clears it.
+
+
 export function createFailureTracker({ windowMs, max, now = Date.now }) {
   const entries = new Map();
 

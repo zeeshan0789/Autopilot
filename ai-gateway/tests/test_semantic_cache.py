@@ -166,7 +166,7 @@ def test_oldest_entries_are_dropped_when_full():
     assert newest.entry.prompt_text == "third"
     assert newest.similarity == pytest.approx(1.0, abs=1e-5)
 
-    # "first" is gone: its direction now matches nothing closely
+
     oldest = cache.lookup(make_scope(), E1)
     assert oldest.similarity == pytest.approx(0.0, abs=1e-5)
 
@@ -184,7 +184,7 @@ def test_wrong_dimension_is_rejected():
     with pytest.raises(ValueError):
         cache.lookup(make_scope(), [1, 0, 0])
 
-        # ---------- lookup_many (added in step P2.4b) ----------
+
 
 
 def test_lookup_many_returns_best_first():

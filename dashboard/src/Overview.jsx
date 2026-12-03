@@ -33,7 +33,7 @@ const BREAKDOWNS = [
   { value: "status", label: "Status" },
 ];
 
-// recharts draws with colour attributes, which cannot use CSS variables: one set per theme
+
 const PALETTE = {
   light: { requests: "#1F8579", requestsFill: "#A6D5CE", hits: "#B7791F", hitsFill: "#F1DDAA", errors: "#D1495B", errorsFill: "#F4C2C9", grid: "#E6DFD3", tick: "#7D7466" },
   dark: { requests: "#5CC4B7", requestsFill: "#1A4D47", hits: "#E0A93B", hitsFill: "#4A3A14", errors: "#F07188", errorsFill: "#4C1D2B", grid: "#2A251F", tick: "#9A9183" },
@@ -104,7 +104,7 @@ function RecentRequests() {
   );
 }
 
-// scope "mine": the numbers of the logged in user. scope "platform": everybody (the admin pages only).
+
 export default function Overview({ base = "/api/stats", title, scope = "mine" }) {
   const { user } = useAuth();
   const { dark } = useTheme();

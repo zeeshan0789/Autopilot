@@ -1,5 +1,5 @@
-// Usage: npm run create-user -- <email> <password> [member|admin]
-// This is the only way to create an admin: there is no signup route for it.
+
+
 import "dotenv/config";
 import { hashPassword } from "../auth.js";
 import { createDb } from "../db.js";

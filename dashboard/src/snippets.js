@@ -1,4 +1,4 @@
-// Examples that a person can copy. The key is always a placeholder: a real key is never put in an example.
+
 export function powershellSnippet(gatewayUrl, keyPlaceholder = "ap-YOUR-KEY") {
   return [
     `$key = "${keyPlaceholder}"`,

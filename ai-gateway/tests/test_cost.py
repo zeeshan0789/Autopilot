@@ -12,7 +12,7 @@ TABLE = PriceTable(
 
 
 def test_cost_formula():
-    # (1000 x 1.0 + 500 x 2.0) / 1,000,000 = 0.002
+
     assert TABLE.estimate("big", 1000, 500) == Decimal("0.002")
 
 

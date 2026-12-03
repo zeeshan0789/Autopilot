@@ -1,7 +1,7 @@
-// Attacks the running stack with the scenarios of docs/PRE_DEPLOY_CHECKLIST.md and prints what happened.
-// Usage (from the web-api folder):  npm run attack  [-- --web URL --gateway URL --dashboard URL --throttle]
-// Needs: SIGNUP_MODE=open on the web API, the web API, the gateway and the dashboard running.
-// It creates accounts named attack-...@example.com (delete them with the SQL printed at the end).
+
+
+
+
 import { execFileSync } from "node:child_process";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -48,14 +48,14 @@ async function call(base, path, { method = "GET", token, body, raw, headers = {}
       body: raw ?? (body === undefined ? undefined : JSON.stringify(body)),
     });
   } catch {
-    // The request could not even be sent (for example a header with a line break): nothing reached the server
+
     return { status: 0, json: null, headers: new Headers() };
   }
   let json = null;
   try {
     json = await response.json();
   } catch {
-    /* not JSON */
+
   }
   return { status: response.status, json, headers: response.headers };
 }
@@ -81,7 +81,7 @@ const keyA = (await call(web, "/api/keys", { method: "POST", token: A.token, bod
 const chat = (body, key = keyA.key) => call(gateway, "/v1/chat/completions", { method: "POST", token: key, body });
 const hi = [{ role: "user", content: "hi" }];
 
-// 1. API key in the devtools
+
 try {
   const page = await (await fetch(dashboard + "/")).text();
   const scripts = [...page.matchAll(/src="([^"]+\.js)"/g)].map((m) => m[1]);
@@ -97,7 +97,7 @@ record("api key in devtools", "the key list never contains a key hash or the ful
 const me = (await call(web, "/api/me", { token: A.token })).json;
 record("api key in devtools", "the account data contains no password hash", !/hash/i.test(JSON.stringify(me)));
 
-// 2. Jailbreaking the AI (abuse of the model behind the gateway)
+
 const huge = await call(gateway, "/v1/chat/completions", {
   method: "POST",
   raw: JSON.stringify({ model: "mock", messages: [{ role: "user", content: "x".repeat(2_000_000) }] }),
@@ -113,16 +113,16 @@ const normal = await chat({ model: "mock", messages: hi });
 record("jailbreak and abuse", "a normal request still works", normal.status === 200, `status ${normal.status}`);
 notApplicable("jailbreak and abuse", "prompt injection against the model is measured by the evaluation sets (RAG and eval cases), not here");
 
-// 3. Faked payment
+
 notApplicable("faked a payment", "there are no payments in this project");
 
-// 4. .env in the git history
+
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const git = (...args) => execFileSync("git", args, { cwd: repo, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
 try {
   record(".env in git history", "no .env file was ever committed", git("log", "--all", "--oneline", "--", "*.env") === "");
-  // -G with a pattern that looks like a real key (gsk_ followed by 20 or more letters or digits). The plain text "gsk_"
-  // also appears in the source of the scanners themselves, so searching for it alone finds the commit that added them.
+
+
   const leaked = git("log", "--all", "--oneline", "-Ggsk_[A-Za-z0-9]{20,}");
   record(".env in git history", "no Groq key (gsk_...) was ever committed", leaked === "", leaked.split("\n")[0]);
   const tracked = git("ls-files").split("\n").filter((f) => /(^|\/)\.env$|api_keys\.json$/.test(f));
@@ -131,7 +131,7 @@ try {
   notApplicable(".env in git history", "git is not available here: run the commands of the checklist by hand");
 }
 
-// 5. Code in a username (and in every other field)
+
 const payloads = ["' or 1=1 --", "'; drop table users; --", "<script>alert(1)</script>", "${7*7}", "a\nb"];
 let serverErrors = 0;
 let stored = 0;
@@ -144,12 +144,12 @@ for (const payload of payloads) {
   ];
   const [login, key, prompt, bearer] = await Promise.all(requests);
   for (const r of [login, key, prompt, bearer]) if (r.status >= 500) serverErrors += 1;
-  if (key.status === 201 && key.json.name === payload.trim()) stored += 1; // kept as plain text
+  if (key.status === 201 && key.json.name === payload.trim()) stored += 1;
 }
 record("code in a username", "no payload caused a server error", serverErrors === 0, `${serverErrors} errors`);
 record("code in a username", "a payload in a key name is kept as plain text, not changed", stored === payloads.length, `${stored} of ${payloads.length}`);
 
-// 6. Swapping the number in the url
+
 const prompt = await call(web, "/api/prompts", { method: "POST", token: A.token, body: { name: `attack_${tag}` } });
 const statuses = [];
 for (const id of [keyA.id - 1, keyA.id, keyA.id + 1]) {
@@ -166,12 +166,12 @@ record("swapped the url number", "another member does not see the prompts of thi
 const bobWeights = await call(web, `/api/prompts/attack_${tag}/weights`, { method: "PUT", token: B.token, body: { weights: { 1: 1 } } });
 const bobVersion = await call(web, `/api/prompts/attack_${tag}/versions`, { method: "POST", token: B.token, body: { system_prompt: "x" } });
 record("swapped the url number", "another member cannot change the prompt", bobWeights.status === 404 && bobVersion.status === 404, `${bobWeights.status}, ${bobVersion.status}`);
-await pause(1500); // the trace of the request above is written in the background
+await pause(1500);
 const aTraces = (await call(web, "/api/traces", { token: A.token })).json.traces.length;
 const bTraces = (await call(web, "/api/traces", { token: B.token })).json.traces.length;
 record("swapped the url number", "a member sees only the traces of their own requests", aTraces >= 1 && bTraces === 0, `member A ${aTraces}, member B ${bTraces}`);
 
-// 7. Signing up as an admin
+
 const adminPaths = ["/api/admin/users", "/api/admin/invites", "/api/admin/stats/overview", "/api/admin", "/api/admin/anything"];
 const memberStatuses = [];
 const anonymousStatuses = [];
@@ -197,7 +197,7 @@ record("signed up as admin", "a signup that asks for a role creates nothing", ro
 const selfPromote = await call(web, `/api/admin/users/${A.id}`, { method: "PATCH", token: A.token, body: { status: "active" } });
 record("signed up as admin", "a member cannot change their own account through the admin route", selfPromote.status === 403, `status ${selfPromote.status}`);
 
-// 8. Changing the price
+
 const sneaky = await fetch(gateway + "/v1/chat/completions", {
   method: "POST",
   headers: { "Content-Type": "application/json", Authorization: `Bearer ${keyA.key}` },
@@ -211,7 +211,7 @@ record(
   `status ${sneaky.status}, quota limit ${limitHeader}, account limit ${me.daily_request_limit}`,
 );
 
-// 9. Guessing the login code
+
 let refused = 0;
 for (let i = 0; i < 14; i += 1) {
   const r = await call(web, "/api/auth/login", { method: "POST", body: { email: A.email, password: `wrong-${i}` } });
@@ -221,7 +221,7 @@ record("guessed the login code", "repeated wrong passwords end in 429", refused 
 const right = await call(web, "/api/auth/login", { method: "POST", body: { email: A.email, password } });
 record("guessed the login code", "even the right password is refused while the account is blocked", right.status === 429, `status ${right.status}`);
 
-// 10. Fake photo upload
+
 const upload = await fetch(web + "/api/keys", {
   method: "POST",
   headers: { Authorization: `Bearer ${A.token}`, "Content-Type": "multipart/form-data; boundary=x" },
@@ -230,12 +230,12 @@ const upload = await fetch(web + "/api/keys", {
 record("fake photo upload", "a multipart body is refused (the API has no upload route)", upload.status >= 400 && upload.status < 500, `status ${upload.status}`);
 notApplicable("fake photo upload", "if an upload is ever added: check the type from the content, cap the size, store outside the served folder");
 
-// Browser rules
+
 const cors = await fetch(web + "/api/health", { headers: { Origin: "https://evil.example" } });
 record("browser rules", "another origin is not allowed", cors.headers.get("access-control-allow-origin") !== "https://evil.example");
 record("browser rules", "the server does not announce its framework", !cors.headers.has("x-powered-by"));
 
-// The brake on wrong gateway keys (it blocks this address from /v1 for a while, so it is opt in)
+
 if (options.throttle) {
   const statusesSeen = [];
   for (let i = 0; i < 26; i += 1) {

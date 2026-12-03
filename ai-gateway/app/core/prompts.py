@@ -45,7 +45,7 @@ class SelectedPrompt:
     messages: list
 
 
-# ---------- Choosing a version (the A/B split) ----------
+
 
 
 def choose_version(
@@ -86,7 +86,7 @@ def choose_version(
     return candidates[-1]
 
 
-# ---------- Rendering ----------
+
 
 _PLACEHOLDER = re.compile(r"\{\{\s*(\w+)\s*\}\}")
 
@@ -120,7 +120,7 @@ def render_messages(
     return [system] + rendered
 
 
-# ---------- The store ----------
+
 
 
 class PromptStore:
@@ -150,7 +150,7 @@ class PromptStore:
             logger.warning("Prompt store unavailable (%s)", e)
             raise PromptError(503, "the prompt store is unavailable") from e
         if len(self._cache) >= self.MAX_REMEMBERED:
-            self._cache.clear()  # bounded memory, even when someone asks for thousands of names
+            self._cache.clear()
         self._cache[key] = (now, versions)
         return versions
 

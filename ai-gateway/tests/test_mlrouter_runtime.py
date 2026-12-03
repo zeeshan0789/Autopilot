@@ -77,7 +77,7 @@ def test_a_router_trained_with_other_features_is_refused(tmp_path):
     prompts = [easy(i) for i in range(60)] + [hard(i) for i in range(60)]
     X = np.array([extract_features(m) for m in prompts])
     passed = {"org/cheap": np.array([1] * 60 + [0] * 60), "strong": np.ones(120, dtype=int)}
-    other_names = [f"old_feature_{i}" for i in range(X.shape[1])]  # as many names as columns, but not the current ones
+    other_names = [f"old_feature_{i}" for i in range(X.shape[1])]
     RouterModel(MODELS).fit(X, passed, other_names).save(directory, {"tau": 0.9, "sim_threshold": 0.8})
     np.save(directory / "train_embeddings.npy", np.ones((2, 3)))
     with pytest.raises(ValueError, match="different features"):
@@ -91,7 +91,7 @@ def test_a_meta_file_without_valid_thresholds_is_refused(tmp_path, meta):
         MlRouter.load(tmp_path / "r", FakeEmbedder())
 
 
-# ---------- The runtime ----------
+
 
 
 def settings(directory, **fields):

@@ -28,21 +28,21 @@ def make_request() -> ChatCompletionRequest:
     )
 
 
-# ---------- Retry ----------
+
 
 
 def test_retry_succeeds_after_transient_failures():
     provider = MockProvider(fail_first=2)
     response = asyncio.run(call_with_retry(provider, make_request()))
     assert response.choices[0].message.content == "Mock reply: hello"
-    assert provider._calls == 3  # 2 fail + 1 kamyab
+    assert provider._calls == 3
 
 
 def test_retry_gives_up_after_max_retries():
     provider = MockProvider(fail_first=5)
     with pytest.raises(ProviderTransientError):
         asyncio.run(call_with_retry(provider, make_request()))
-    assert provider._calls == 3  # 1 pehli + 2 retry
+    assert provider._calls == 3
 
 
 def test_rate_limit_is_not_retried():
@@ -52,7 +52,7 @@ def test_rate_limit_is_not_retried():
     assert provider._calls == 1
 
 
-# ---------- Fallback ----------
+
 
 
 def test_no_fallback_when_primary_works():
@@ -85,7 +85,7 @@ def test_fallback_after_rate_limit_without_retry():
     chain = [(primary, "m1"), (MockProvider(name="backup"), "m2")]
     result = asyncio.run(execute_with_fallback(chain, make_request()))
     assert result.fallback_used is True
-    assert primary._calls == 1  # 429 pe retry nahi hua
+    assert primary._calls == 1
 
 
 def test_fallback_after_retries_are_exhausted():
@@ -93,7 +93,7 @@ def test_fallback_after_retries_are_exhausted():
     chain = [(primary, "m1"), (MockProvider(name="backup"), "m2")]
     result = asyncio.run(execute_with_fallback(chain, make_request()))
     assert result.provider == "backup"
-    assert primary._calls == 3  # pehle 3 koshishein, phir fallback
+    assert primary._calls == 3
 
 
 def test_all_providers_fail():

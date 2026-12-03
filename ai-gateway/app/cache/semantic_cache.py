@@ -26,11 +26,11 @@ class CacheScope:
 
 @dataclass
 class CacheEntry:
-    prompt_text: str  # kept for the safety guard (numbers, years, names)
+    prompt_text: str
     response: dict
     served_model: str
     provider: str
-    prompt_tokens: int  # tokens of the original call, used to measure savings
+    prompt_tokens: int
     completion_tokens: int
     estimated_cost_usd: Decimal | None
     created_at: float
@@ -46,7 +46,7 @@ class CacheCandidate:
     """The closest entry found. Whether it is good enough is the caller's decision."""
 
     entry: CacheEntry
-    similarity: float  # cosine similarity, 1.0 means the same direction
+    similarity: float
 
 
 def _unit(vector) -> np.ndarray:
@@ -64,7 +64,7 @@ class _Partition:
         self.dimension = dimension
         self.entries: list[CacheEntry] = []
         self.vectors = np.empty((0, dimension), dtype=np.float32)
-        # Inner product on unit vectors equals cosine similarity
+
         self.index = faiss.IndexFlatIP(dimension)
 
     def add(self, vector: np.ndarray, entry: CacheEntry) -> None:
@@ -104,7 +104,7 @@ class SemanticCache:
         self._drop_expired(partition)
         partition.add(vector, entry)
 
-        # Over the limit: drop the oldest entries first
+
         overflow = len(partition.entries) - self.max_entries_per_scope
         if overflow > 0:
             partition.keep_only([i >= overflow for i in range(len(partition.entries))])

@@ -22,7 +22,7 @@ BASELINE_TEXT = (
 @dataclass(frozen=True)
 class Variant:
     name: str
-    kind: str  # baseline, baseline_repeat, bad, control
+    kind: str
     system_prompt: str
     description: str
 

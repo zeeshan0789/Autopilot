@@ -1,0 +1,1 @@
+import{j as t,O as r}from"./index-R3gPnJPM.js";import"./react-BdOOJlzD.js";import"./charts-BRBeiqIM.js";function i(){return t.jsx(r,{base:"/api/admin/stats",title:"Platform overview",scope:"platform"})}export{i as default};

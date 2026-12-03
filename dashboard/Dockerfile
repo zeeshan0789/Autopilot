@@ -3,7 +3,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
-# The browser calls the web API on the published host port
+
 ARG VITE_API_URL=http://127.0.0.1:3001
 ENV VITE_API_URL=$VITE_API_URL
 RUN npm run build

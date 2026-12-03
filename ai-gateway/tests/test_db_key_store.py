@@ -69,8 +69,8 @@ def test_a_revoked_key_stops_working_after_the_ttl():
     clock = Clock()
     store = FakeDbStore({hash_key("ap-good"): INFO}, ttl_seconds=10, clock=clock)
     assert authenticate(store, "ap-good") == INFO
-    store.rows.clear()  # revoked in the database
-    assert authenticate(store, "ap-good") == INFO  # still remembered
+    store.rows.clear()
+    assert authenticate(store, "ap-good") == INFO
     clock.now += 11
     assert authenticate(store, "ap-good") is None
 
@@ -88,7 +88,7 @@ def test_an_unknown_key_with_the_database_down_is_unavailable_not_allowed():
     store = FakeDbStore({hash_key("ap-good"): INFO})
     store.fail = True
     with pytest.raises(AuthUnavailable):
-        authenticate(store, "ap-good")  # never seen before, so nothing is remembered
+        authenticate(store, "ap-good")
     with pytest.raises(AuthUnavailable):
         authenticate(store, "ap-other")
 
@@ -108,7 +108,7 @@ def test_the_file_key_store_has_the_same_interface(tmp_path):
     assert asyncio.run(file_store.authenticate("ap-nope")) is None
 
 
-# ---------- Through the gateway ----------
+
 
 
 def test_gateway_accepts_a_key_from_the_database_store(monkeypatch):

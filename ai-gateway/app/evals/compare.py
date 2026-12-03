@@ -14,7 +14,7 @@ from statistics import stdev
 
 from app.evals.scoring import RunScore
 
-JUDGE_WEIGHT = 0.3  # share of the final score that comes from a trusted judge
+JUDGE_WEIGHT = 0.3
 
 REGRESSION = "REGRESSION"
 IMPROVEMENT = "IMPROVEMENT"
@@ -58,8 +58,8 @@ class Comparison:
     better: int = 0
     worse: int = 0
     same: int = 0
-    categories: dict = field(default_factory=dict)  # name -> (cases, mean difference)
-    worst: list = field(default_factory=list)  # (case id, baseline score, candidate score)
+    categories: dict = field(default_factory=dict)
+    worst: list = field(default_factory=list)
 
 
 def exit_code(verdict: str) -> int:

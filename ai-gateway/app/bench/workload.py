@@ -18,9 +18,9 @@ PARAPHRASE_VARIANTS = (
 
 @dataclass(frozen=True)
 class WorkItem:
-    id: str  # w000, w001... in request order
-    kind: str  # unique, repeat or paraphrase
-    base_id: str  # the eval case this request comes from
+    id: str
+    kind: str
+    base_id: str
     messages: list
     checks: list
 
@@ -46,7 +46,7 @@ def build_workload(cases, unique_per_family: int = 5, repeats: int = 50, paraphr
         pool = by_family[family]
         uniques.extend(rng.sample(pool, min(unique_per_family, len(pool))))
 
-    events = []  # (time, order, kind, case, variant)
+    events = []
     first_time = {}
     for case in uniques:
         first_time[case.id] = rng.random() * 0.6

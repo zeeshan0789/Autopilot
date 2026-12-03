@@ -23,7 +23,7 @@ def item(kind="answerable", mode="rag", passed=False, gold_rank=1, k=3, abstaine
     return RagItem(**values)
 
 
-# ---------- Retrieval numbers ----------
+
 
 
 def test_retrieval_summary():
@@ -47,7 +47,7 @@ def test_the_abstention_sweep_and_its_recommendation():
     assert recommend_min_score(abstention_sweep([0.1], [0.2], thresholds=[0.5])) is None
 
 
-# ---------- The summary of a run ----------
+
 
 
 def test_a_summary_counts_by_kind_and_keeps_invalid_answers_apart():
@@ -68,7 +68,7 @@ def test_a_summary_counts_by_kind_and_keeps_invalid_answers_apart():
     assert summary["avg_cost_usd"] == pytest.approx(((100 * 0.10 + 10 * 0.50) + (100 * 0.10 + 30 * 0.50)) / 2 / 1_000_000)
 
 
-# ---------- Forensics ----------
+
 
 
 def cause(**kwargs):
@@ -113,7 +113,7 @@ def test_failure_counts():
     assert dict(failure_counts(items)) == {"retrieval_miss": 2, "generation_failure": 1}
 
 
-# ---------- The report ----------
+
 
 
 def test_the_report_has_the_numbers_and_the_limits():

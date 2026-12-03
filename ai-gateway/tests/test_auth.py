@@ -10,13 +10,13 @@ client = TestClient(app)
 BODY = {"model": "mock", "messages": [{"role": "user", "content": "hello"}]}
 
 
-# ---------- KeyStore (seedha) ----------
+
 
 
 def test_plaintext_key_is_not_stored(tmp_path):
     store = KeyStore(tmp_path / "keys.json")
     key = store.create("x")
-    assert key not in store.path.read_text()  # file mein sirf hash
+    assert key not in store.path.read_text()
 
 
 def test_verify_valid_and_invalid_key(tmp_path):
@@ -29,7 +29,7 @@ def test_verify_valid_and_invalid_key(tmp_path):
     assert store.verify("ap-galat") is None
 
 
-# ---------- HTTP (guard) ----------
+
 
 
 def test_health_needs_no_key():

@@ -2,7 +2,7 @@ import { Router } from "express";
 import { parse, wrap } from "../http.js";
 import { tracesQuerySchema } from "../validation.js";
 
-// A user only sees the traces of their own requests
+
 export function tracesRoutes({ db }) {
   const router = Router();
 

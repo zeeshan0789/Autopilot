@@ -26,15 +26,15 @@ APPLE_2024 = "What was Apple revenue in 2024?"
 APPLE_2025 = "What was Apple revenue in 2025?"
 APPLE_2025_SHORT = "Apple revenue for 2025?"
 
-# Hand made 4 dimensional "embeddings". The dot product of two unit vectors is their
-# cosine similarity, so each pair below has a known similarity.
+
+
 VECTORS = {
     FRANCE: [1.0, 0.0, 0.0, 0.0],
-    FRANCE_PARAPHRASE: [0.95, 0.3122499, 0.0, 0.0],  # similarity 0.95 to FRANCE
-    "Unrelated question": [0.5, 0.8660254, 0.0, 0.0],  # similarity 0.50 to FRANCE
+    FRANCE_PARAPHRASE: [0.95, 0.3122499, 0.0, 0.0],
+    "Unrelated question": [0.5, 0.8660254, 0.0, 0.0],
     APPLE_2024: [0.0, 0.0, 1.0, 0.0],
-    APPLE_2025: [0.0, 0.0, 0.96, 0.28],  # similarity 0.96 to APPLE_2024
-    APPLE_2025_SHORT: [0.0, 0.0, 0.99, 0.141],  # slightly closer to 2024 than to 2025
+    APPLE_2025: [0.0, 0.0, 0.96, 0.28],
+    APPLE_2025_SHORT: [0.0, 0.0, 0.99, 0.141],
 }
 
 
@@ -109,7 +109,7 @@ def learn(service, request, answer="Paris", namespace="key1", **store_fields):
     return lookup, stored
 
 
-# ---------- Hit, miss, blocked ----------
+
 
 
 def test_empty_cache_is_a_miss_and_can_store():
@@ -161,7 +161,7 @@ def test_trap_pair_is_blocked_by_the_guard():
     assert lookup.reason == "number_mismatch"
     assert lookup.entry is None
     assert lookup.similarity == pytest.approx(0.96, abs=1e-3)
-    assert lookup.can_store  # the new answer should be remembered too
+    assert lookup.can_store
 
 
 def test_next_candidate_is_used_when_the_closest_is_blocked():
@@ -169,13 +169,13 @@ def test_next_candidate_is_used_when_the_closest_is_blocked():
     learn(service, make_request(APPLE_2024), answer="2024 answer")
     learn(service, make_request(APPLE_2025), answer="2025 answer")
 
-    # Closest to the 2024 entry by similarity, but only the 2025 entry passes the guard
+
     lookup = service.lookup(make_request(APPLE_2025_SHORT), "key1")
     assert lookup.status == "hit"
     assert lookup.entry.response["choices"][0]["message"]["content"] == "2025 answer"
 
 
-# ---------- Scopes ----------
+
 
 
 @pytest.mark.parametrize(
@@ -184,7 +184,7 @@ def test_next_candidate_is_used_when_the_closest_is_blocked():
         dict(namespace="key2"),
         dict(model="other-model"),
         dict(system="You are a pirate."),
-        dict(temperature=0.5),  # "mid" bucket instead of "default"
+        dict(temperature=0.5),
     ],
 )
 def test_a_different_scope_never_hits(other):
@@ -217,7 +217,7 @@ def test_same_system_prompt_shares_the_cache():
     assert service.lookup(make_request(messages=messages), "key1").status == "hit"
 
 
-# ---------- Bypass (the cache is not consulted at all) ----------
+
 
 
 @pytest.mark.parametrize(
@@ -239,7 +239,7 @@ def test_bypass_reasons(fields, content, reason):
     assert lookup.status == "bypass"
     assert lookup.reason == reason
     assert not lookup.can_store
-    assert embedder.calls == 0  # bypass is decided before any embedding work
+    assert embedder.calls == 0
 
 
 def test_disabled_cache_bypasses_everything():
@@ -254,7 +254,7 @@ def test_temperature_at_the_limit_is_still_cached():
     assert lookup.status == "miss"
 
 
-# ---------- Storing rules ----------
+
 
 
 def test_fallback_answers_are_not_stored():
@@ -315,14 +315,14 @@ def test_expired_entries_are_not_served():
     clock.now += 61
     assert service.lookup(make_request(), "key1").status == "miss"
 
-# ---------- Refusals are not cached ----------
+
 
 
 @pytest.mark.parametrize(
     "refusal",
     [
         "I'm sorry, but I can't provide that.",
-        "I\u2019m sorry, but I can\u2019t help with that.",  # curly apostrophes
+        "I\u2019m sorry, but I can\u2019t help with that.",
         "I cannot answer that question.",
         "**Sorry**, I don't know.",
         '"I can\'t help with that."',
@@ -345,7 +345,7 @@ def test_refusals_are_not_stored(refusal):
         "Paris",
         "The capital of France is **Paris**.",
         "The answer is 42.",
-        "It can't be negative, so the answer is 5.",  # contains "can't" but does not start with it
+        "It can't be negative, so the answer is 5.",
         pytest.param(
             "Sorry " + "this is a long and useful answer. " * 20,
             id="long answer that starts with Sorry is real content",
@@ -363,7 +363,7 @@ def test_looks_like_refusal_ignores_text_length_only_above_the_limit():
     assert looks_like_refusal("Sorry, no.")
     assert not looks_like_refusal("Sorry. " + "x" * 400)
 
-# ---------- Failing open ----------
+
 
 
 def test_embedding_failure_bypasses_instead_of_raising():
@@ -373,7 +373,7 @@ def test_embedding_failure_bypasses_instead_of_raising():
     assert lookup.reason == "embedding_error"
 
 
-# ---------- Response rebuilding ----------
+
 
 
 def test_response_from_entry_has_fresh_id_and_same_content():
@@ -392,7 +392,7 @@ def test_response_from_entry_has_fresh_id_and_same_content():
     assert rebuilt.id != original.id
 
 
-# ---------- Building the key ----------
+
 
 
 def test_single_user_message_is_embedded_as_plain_text():
@@ -427,7 +427,7 @@ def test_temperature_bucket(value, bucket):
     assert temperature_bucket(value) == bucket
 
 
-# ---------- Settings ----------
+
 
 
 def test_cache_yaml_builds_valid_settings():

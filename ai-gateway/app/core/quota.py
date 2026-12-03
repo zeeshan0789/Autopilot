@@ -22,7 +22,7 @@ class QuotaResult:
     allowed: bool
     limit: int
     remaining: int
-    retry_after: int  # seconds until the counter restarts (UTC midnight)
+    retry_after: int
 
 
 class DailyQuota:

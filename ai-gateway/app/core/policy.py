@@ -92,9 +92,9 @@ def _validate_conditions(rule: Rule) -> None:
             raise ValueError(f"rule '{rule.name}': contains_code must be true or false")
 
 
-# ---------- Reading the prompt ----------
 
-# Deliberately strict: "class action" or "import duties" in plain English must not count
+
+
 _CODE_RE = re.compile(
     r"```"
     r"|\bdef\s+\w+\s*\("
@@ -133,16 +133,16 @@ def extract_features(request: ChatCompletionRequest) -> PromptFeatures:
 
 @dataclass(frozen=True)
 class RouteDecision:
-    model: str  # the concrete model to use
-    rule: str  # rule name, "default", "explicit" (no routing) or "policy_error"
+    model: str
+    rule: str
     tier: str | None
-    routed: bool  # True when the policy chose the model
+    routed: bool
 
 
 class PolicyRouter:
     def __init__(self, settings: PolicySettings):
         self.settings = settings
-        # Compile keyword patterns once: whole words or phrases, any case
+
         self._keyword_patterns = {
             rule.name: [
                 re.compile(rf"\b{re.escape(k.strip())}\b", re.IGNORECASE)
@@ -164,7 +164,7 @@ class PolicyRouter:
                     return RouteDecision(s.tiers[rule.tier], rule.name, rule.tier, True)
             return RouteDecision(s.tiers[s.default_tier], "default", s.default_tier, True)
         except Exception as e:
-            # A policy bug must not fail the request: use the default tier
+
             logger.warning("Policy failed (%s), using the default tier", e)
             return RouteDecision(s.tiers[s.default_tier], "policy_error", s.default_tier, True)
 

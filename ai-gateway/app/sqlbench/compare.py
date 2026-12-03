@@ -9,7 +9,7 @@ from dataclasses import dataclass
 @dataclass(frozen=True)
 class Comparison:
     match: bool
-    reason: str | None  # column_count, row_count or values
+    reason: str | None
 
 
 def _normalize(value):

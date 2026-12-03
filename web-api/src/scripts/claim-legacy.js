@@ -1,5 +1,5 @@
-// Gives the keys, prompts and traces that were created before accounts existed to one user.
-// Usage: npm run claim-legacy -- <email of the owner>
+
+
 import "dotenv/config";
 import { createDb } from "../db.js";
 

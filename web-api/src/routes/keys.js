@@ -3,10 +3,10 @@ import { HttpError, parse, parseId, wrap } from "../http.js";
 import { generateApiKey, hashApiKey, keyIdOf } from "../keys.js";
 import { createKeySchema, updateKeySchema } from "../validation.js";
 
-// The hash is never selected: it must not leave the database
+
 const PUBLIC_COLUMNS = "id, name, key_id, rate_limit_per_min, active, created_at, revoked_at";
 
-// Every query below is limited to the keys of the logged in user: another user's key id gives a 404
+
 export function keysRoutes({ db, config }) {
   const router = Router();
 
@@ -48,7 +48,7 @@ export function keysRoutes({ db, config }) {
          values ($1, $2, $3, $4, $5) returning ${PUBLIC_COLUMNS}`,
         [hash, keyIdOf(hash), name, rate_limit_per_min, req.user.id],
       );
-      // The full key is shown only now. Only its hash is stored.
+
       res.status(201).json({ ...rows[0], key });
     }),
   );

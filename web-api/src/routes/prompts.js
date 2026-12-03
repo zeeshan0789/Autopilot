@@ -2,7 +2,7 @@ import { Router } from "express";
 import { HttpError, parse, wrap } from "../http.js";
 import { createPromptSchema, createVersionSchema, weightsSchema } from "../validation.js";
 
-// A prompt belongs to the user who created it, and every query is limited to the logged in user.
+
 export function promptsRoutes({ db, config }) {
   const router = Router();
 
@@ -61,7 +61,7 @@ export function promptsRoutes({ db, config }) {
     }),
   );
 
-  // The text of a version is never edited: a change is a new version
+
   router.post(
     "/:name/versions",
     wrap(async (req, res) => {
@@ -99,7 +99,7 @@ export function promptsRoutes({ db, config }) {
     }),
   );
 
-  // Versions that are not listed get weight 0
+
   router.put(
     "/:name/weights",
     wrap(async (req, res) => {

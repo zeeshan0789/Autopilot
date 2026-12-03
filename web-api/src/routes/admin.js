@@ -4,8 +4,8 @@ import { generateInviteCode, hashInviteCode } from "../keys.js";
 import { createInviteSchema, updateUserSchema } from "../validation.js";
 import { statsRoutes } from "./stats.js";
 
-// Mounted behind requireAdmin (the role comes from the database), so every route here is for admins only.
-// The role of an account cannot be changed here: admins are created with the command line.
+
+
 export function adminRoutes({ db }) {
   const router = Router();
 
@@ -31,7 +31,7 @@ export function adminRoutes({ db }) {
       const changes = parse(updateUserSchema, req.body);
       if (id === req.user.id) throw new HttpError(400, "you cannot change your own account here");
 
-      // The column names come from the schema (a fixed list), the values are parameters
+
       const params = [id];
       const sets = Object.entries(changes).map(([column, value]) => {
         params.push(value);
@@ -68,7 +68,7 @@ export function adminRoutes({ db }) {
         "insert into invites (code_hash, note, created_by) values ($1, $2, $3) returning id, note, created_at",
         [hashInviteCode(code), note ?? null, req.user.id],
       );
-      // The code is shown only now. Only its hash is stored.
+
       res.status(201).json({ ...rows[0], code });
     }),
   );
@@ -83,7 +83,7 @@ export function adminRoutes({ db }) {
     }),
   );
 
-  // The numbers of the whole platform
+
   router.use("/stats", statsRoutes({ db, platform: true }));
 
   return router;

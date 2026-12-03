@@ -57,7 +57,7 @@ class AuthThrottle:
             return
         try:
             await self.client.incr(self._key(ip))
-            await self.client.expire(self._key(ip), self.window_seconds)  # the window restarts at every failure
+            await self.client.expire(self._key(ip), self.window_seconds)
         except (RedisError, OSError) as e:
             logger.warning("auth throttle: Redis unavailable (%s), failure not counted", e)
 

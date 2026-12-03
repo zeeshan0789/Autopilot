@@ -55,7 +55,7 @@ async def decide_ml(request: ChatCompletionRequest) -> MlDecision:
 def ml_route(request: ChatCompletionRequest, ml: MlDecision) -> RouteDecision:
     if ml.model is not None and registry.for_model(ml.model):
         return RouteDecision(ml.model, "ml_router", None, True)
-    # The router declined (an unfamiliar prompt) or failed: the rule policy decides, like for "auto"
+
     fallback = policy_router.decide(request.model_copy(update={"model": policy_router.settings.alias}))
     if fallback.routed:
         model = fallback.model
@@ -98,7 +98,7 @@ async def chat_completions(
         enforce_request_limits(request, api_key)
 
 
-        # A request can ask for a managed prompt (versioned, with an A/B traffic split)
+
         cache_namespace = api_key.key_id
         if request.autopilot and request.autopilot.prompt:
             try:
@@ -108,10 +108,10 @@ async def chat_completions(
             trace.prompt_name = selected.name
             trace.prompt_version = selected.version
             request = request.model_copy(update={"messages": selected.messages})
-            # Answers from different prompt versions must never be mixed by the cache
+
             cache_namespace = f"{api_key.key_id}|{selected.name}:{selected.version}"
-        # Model "smart" is routed by the learned router, model "auto" by the rule policy (and scored
-        # silently by the learned router in shadow mode). Any other model is used as requested.
+
+
         ml = None
         ml_settings = ml_runtime.settings
         if ml_settings.enabled and (
@@ -129,8 +129,8 @@ async def chat_completions(
         trace.routed_model = decision.model
         trace.policy_rule = decision.rule
         if decision.routed:
-            # From here on the request carries the concrete model, so the fallback
-            # chain and the cache scope both use the model that will really answer
+
+
             request = request.model_copy(update={"model": decision.model})
 
         chain = registry.chain_for(request.model)
@@ -140,7 +140,7 @@ async def chat_completions(
                 detail=f"model '{request.model}' is not configured in any provider",
             )
 
-        # Each API key has its own cache, so one caller never sees another's answers
+
         lookup = await lookup_cache(request, cache_namespace)
         trace.cache_status = lookup.status
         trace.cache_reason = lookup.reason
@@ -148,8 +148,8 @@ async def chat_completions(
 
         if lookup.status == "hit":
             entry = lookup.entry
-            # tokens and cost describe what this request actually used (nothing);
-            # saved_* describe what the original model call used and this hit avoided
+
+
             trace.served_model = entry.served_model
             trace.provider = "cache"
             trace.prompt_tokens = 0
@@ -183,7 +183,7 @@ async def chat_completions(
             raise HTTPException(status_code=502, detail=detail)
 
     except HTTPException as exc:
-        # Every error path ends up here, so one place records it
+
         trace.status = "error"
         trace.http_status = exc.status_code
         trace.error = str(exc.detail)[:1000]
@@ -203,8 +203,8 @@ async def chat_completions(
     trace.total_tokens = usage.total_tokens
     trace.estimated_cost_usd = cost
 
-    # Remember the fresh answer. store() refuses fallback answers, empty answers and
-    # requests the cache did not look at. A failure here must not fail the request.
+
+
     try:
         await asyncio.to_thread(
             cache_service.store,

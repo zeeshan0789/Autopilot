@@ -48,7 +48,7 @@ def extract_features(messages: list[dict]) -> list[float]:
     system = " ".join(m["content"] for m in messages if m["role"] == "system")
     turns = [m["content"] for m in messages if m["role"] != "system"]
     text = turns[-1] if turns else ""
-    everything = system + "\n" + text  # the system prompt names rules the router must see
+    everything = system + "\n" + text
 
     words = text.split()
     letters = [c for c in text if c.isalpha()]

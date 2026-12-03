@@ -15,7 +15,7 @@ class EvalCase:
     category: str
     messages: list
     checks: list
-    reference: str | None = None  # a correct answer, shown to the judge later
+    reference: str | None = None
     notes: str | None = None
 
 

@@ -31,7 +31,7 @@ def decide(router, text="hello", **fields):
     return router.decide(make_request(text, **fields))
 
 
-# ---------- The shipped config ----------
+
 
 
 def test_shipped_config_is_valid():
@@ -55,7 +55,7 @@ def test_shipped_policy_routes_the_obvious_cases():
     assert policy_router.decide(make_request("hello", model="mock")).rule == "explicit"
 
 
-# ---------- Settings validation ----------
+
 
 
 @pytest.mark.parametrize(
@@ -89,7 +89,7 @@ def test_invalid_settings_are_rejected(kwargs):
         PolicySettings(**kwargs)
 
 
-# ---------- Which requests are routed ----------
+
 
 
 def test_explicit_model_is_never_routed():
@@ -109,7 +109,7 @@ def test_disabled_policy_treats_the_alias_as_an_ordinary_model_name():
     assert (d.model, d.rule, d.routed) == ("auto", "explicit", False)
 
 
-# ---------- The rules ----------
+
 
 
 def test_first_matching_rule_wins():
@@ -122,8 +122,8 @@ def test_first_matching_rule_wins():
 
 def test_all_conditions_of_a_rule_must_hold():
     router = make_router(Rule("both", "complex", {"min_chars": 20, "any_keywords": ["analyze"]}))
-    assert decide(router, "analyze").rule == "default"  # keyword but too short
-    assert decide(router, "x" * 30).rule == "default"  # long but no keyword
+    assert decide(router, "analyze").rule == "default"
+    assert decide(router, "x" * 30).rule == "default"
     assert decide(router, "please analyze this " + "x" * 30).rule == "both"
 
 
@@ -162,7 +162,7 @@ def test_large_output_rule():
     router = make_router(Rule("long_answer", "complex", {"min_max_tokens": 800}))
     assert decide(router, "x", max_tokens=800).rule == "long_answer"
     assert decide(router, "x", max_tokens=799).rule == "default"
-    assert decide(router, "x").rule == "default"  # no max_tokens at all
+    assert decide(router, "x").rule == "default"
 
 
 @pytest.mark.parametrize(
@@ -170,9 +170,9 @@ def test_large_output_rule():
     [
         ("Explain this step by step", True),
         ("PLEASE ANALYZE the data", True),
-        ("We analyzed it yesterday", False),  # whole words only
+        ("We analyzed it yesterday", False),
         ("Is this comparable?", False),
-        ("Compare A and B", False),  # "compare" is not in this test rule
+        ("Compare A and B", False),
     ],
 )
 def test_keywords_match_whole_words_in_any_case(text, expected):
@@ -206,7 +206,7 @@ def test_code_rule_routes_to_the_complex_tier():
     assert decide(router, "hello").tier == "simple"
 
 
-# ---------- Failing safe ----------
+
 
 
 def test_a_policy_bug_falls_back_to_the_default_tier(monkeypatch):

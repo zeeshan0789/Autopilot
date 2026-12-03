@@ -66,7 +66,7 @@ def test_retries_are_context_not_a_cause():
     assert kinds(d, "context") == ["retries"] and d.causes == []
 
 
-# ---------- Compared with a baseline ----------
+
 
 
 def test_a_different_model_than_a_passing_baseline_is_a_cause():
@@ -120,7 +120,7 @@ def test_a_much_longer_or_shorter_answer_is_context():
     assert "length" not in kinds(similar)
 
 
-# ---------- The gateway's trace ----------
+
 
 
 def test_a_cache_hit_is_a_cause():
@@ -151,7 +151,7 @@ def test_a_routing_decision_that_differs_from_a_passing_baseline_is_a_cause_with
 def test_an_explicit_model_is_not_a_routing_finding():
     d = diagnose(CASE, obs("Lyon", trace={"status": "success", "policy_rule": "explicit", "routed_model": "m1"}))
     assert "routing" not in kinds(d)
-    assert "cache" not in d.unchecked  # the trace was there
+    assert "cache" not in d.unchecked
 
 
 def test_the_conclusion_lists_every_cause():
@@ -164,7 +164,7 @@ def test_the_conclusion_lists_every_cause():
 
 def test_cause_counts():
     first = diagnose(CASE, obs("Lyon", served_model="qwen", fallback_used=True))
-    second = diagnose(CASE, obs("Lyon"))  # no cause found
-    third = diagnose(CASE, obs("Paris"))  # passed
+    second = diagnose(CASE, obs("Lyon"))
+    third = diagnose(CASE, obs("Paris"))
     counts = cause_counts([first, second, third])
     assert counts == {"fallback": 1, "no_cause_found": 1}

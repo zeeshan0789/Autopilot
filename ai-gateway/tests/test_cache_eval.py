@@ -20,16 +20,16 @@ from app.metrics.cache_eval import (
 from app.metrics.cache_report import summarize
 from app.settings import BASE_DIR
 
-# Hand made 4 dimensional embeddings with known similarities between the pairs below
+
 VECTORS = {
     "What is the capital of France?": [1, 0, 0, 0],
-    "Which city is the capital of France?": [0.95, 0.31225, 0, 0],  # 0.95
+    "Which city is the capital of France?": [0.95, 0.31225, 0, 0],
     "What was Apple revenue in 2024?": [0, 0, 1, 0],
-    "What was Apple revenue in 2025?": [0, 0, 0.97, 0.2431],  # 0.97
+    "What was Apple revenue in 2025?": [0, 0, 0.97, 0.2431],
     "how to bake bread": [0, 0, 0, 1],
-    "why is the sky blue": [0.9798, 0, 0, 0.2],  # 0.20
+    "why is the sky blue": [0.9798, 0, 0, 0.2],
     "what is the capital of france": [1, 0, 0, 0],
-    "what is the population of france": [0.88, 0.47497, 0, 0],  # 0.88
+    "what is the population of france": [0.88, 0.47497, 0, 0],
 }
 
 PAIRS = [
@@ -51,7 +51,7 @@ def scored():
     return score_pairs(PAIRS, FakeEmbedder())
 
 
-# ---------- Scoring and outcomes ----------
+
 
 
 def test_scoring(scored):
@@ -107,7 +107,7 @@ def test_default_thresholds():
     assert thresholds == sorted(thresholds)
 
 
-# ---------- Confidence interval ----------
+
 
 
 def test_wilson_interval():
@@ -120,7 +120,7 @@ def test_wilson_interval():
     assert wilson_interval(0, 0) == (0.0, 1.0)
 
 
-# ---------- The shipped dataset ----------
+
 
 
 def shipped_pairs():
@@ -148,7 +148,7 @@ def test_load_pairs_rejects_a_bad_label(tmp_path):
         load_pairs(path)
 
 
-# ---------- Traffic report ----------
+
 
 
 def row(status, reason=None, saved_tokens=None, saved_cost=None, cost="0", ms=100, outcome="success"):
@@ -170,7 +170,7 @@ def test_summarize():
         row("miss", "no_candidate", cost="0.0001", ms=1000),
         row("blocked", "number_mismatch", cost="0.0002", ms=800),
         row("bypass", "time_sensitive", cost="0.0003", ms=900),
-        row(None, cost="0.0009", ms=500),  # written before the cache existed: ignored
+        row(None, cost="0.0009", ms=500),
     ]
     s = summarize(rows)
     assert (s.total, s.hits, s.misses, s.blocked, s.bypass) == (5, 2, 1, 1, 1)
@@ -190,8 +190,8 @@ def test_summarize_edge_cases():
     assert empty.total == 0 and empty.hit_rate is None and empty.saving_pct is None
 
     s = summarize([
-        row("hit", "hit", 10, None, "0", 5),  # a hit whose original call had no price
-        row("miss", "no_candidate", ms=5000, outcome="error"),  # failed requests skip latency
+        row("hit", "hit", 10, None, "0", 5),
+        row("miss", "no_candidate", ms=5000, outcome="error"),
     ])
     assert s.unpriced_hits == 1
     assert s.median_ms_not_hit is None

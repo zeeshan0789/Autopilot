@@ -36,7 +36,7 @@ def build_context(hits: list[Hit]) -> str:
     parts = []
     for hit in hits:
         title = hit.chunk.title.replace('"', "'")
-        text = hit.chunk.text.replace("</document>", "<\\/document>")  # a text cannot close its own tag
+        text = hit.chunk.text.replace("</document>", "<\\/document>")
         parts.append(f'<document id="{hit.chunk.doc_id}" title="{title}">\n{text}\n</document>')
     return "\n\n".join(parts)
 
@@ -60,7 +60,7 @@ class RagConfig:
     model: str = "openai/gpt-oss-20b"
     base_url: str = "http://127.0.0.1:8000"
     k: int = 3
-    min_score: float = 0.0  # when the best retrieval score is lower, answer "not found" without asking a model
+    min_score: float = 0.0
     delay_seconds: float = 2.0
     retries: int = 3
     backoff_base: float = 2.0
@@ -74,11 +74,11 @@ class RagItem:
     question: str
     gold_doc: str | None
     k: int
-    retrieved: list  # the chunks given to the model: {chunk, doc, title, score}
-    gold_rank: int | None  # rank of the first chunk of the gold document among the first 20 hits
+    retrieved: list
+    gold_rank: int | None
     top_score: float | None
     abstained: bool
-    status: str  # ok, or invalid when no usable answer came back
+    status: str
     answer: str | None
     passed: bool
     failed_checks: list = field(default_factory=list)
@@ -136,7 +136,7 @@ async def _run_question(client, q: Question, index: ChunkIndex, config: RagConfi
         shown = [Hit(chunk, 1.0, rank) for rank, chunk in enumerate(index.chunks_of(q.doc_id), 1)]
         gold_rank = 1
 
-    # The checks of the question decide whether the answer is right
+
     scoring_case = EvalCase(q.id, q.kind, [{"role": "user", "content": q.question}], q.checks)
     called = not abstained
     if abstained:

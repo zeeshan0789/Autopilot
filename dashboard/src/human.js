@@ -21,7 +21,7 @@ export function rangePhrase(hours) {
   return `in the last ${hours} hours`;
 }
 
-// One sentence that says what happened, in words
+
 export function summarySentence(overview, hours) {
   if (!overview || overview.requests === 0) return "Nothing has come through yet.";
   const noun = overview.requests === 1 ? "request" : "requests";

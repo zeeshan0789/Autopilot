@@ -47,7 +47,7 @@ _INT_CHECKS = {
 _LIST_CHECKS = {"contains_any", "contains_all", "json_keys"}
 _LIST_FIELD = {"contains_any": "values", "contains_all": "values", "json_keys": "keys"}
 
-# Characters that decorate an answer without being part of it
+
 _EDGE_CHARS = " \t\r\n*_\"'`.!?:;,"
 
 
@@ -230,7 +230,7 @@ def _numeric(c, answer):
 
 
 def _refusal(answer: str) -> bool:
-    from app.cache.service import looks_like_refusal  # imported here to keep this module light
+    from app.cache.service import looks_like_refusal
 
     return looks_like_refusal(answer)
 

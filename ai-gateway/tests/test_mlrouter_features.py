@@ -59,7 +59,7 @@ def test_ratios_and_word_lengths():
 def test_cues_ignore_case_and_whole_words():
     assert value(user("Return JSON please"), "cue_json") == 1
     assert value(user("Sort these"), "cue_sort") == 1
-    assert value(user("a sorted list"), "cue_sort") == 0  # "sorted" is not "sort"
+    assert value(user("a sorted list"), "cue_sort") == 0
     assert value(user("How MANY apples"), "cue_how_many") == 1
 
 

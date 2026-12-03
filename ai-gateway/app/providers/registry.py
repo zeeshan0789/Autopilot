@@ -38,7 +38,7 @@ def build_provider(cfg: dict) -> BaseProvider:
 
 class ProviderRegistry:
     def __init__(self, configs: list[dict], fallbacks: dict[str, list[str]]):
-        # Har entry: (provider object, us ke models ka set)
+
         self._entries = [
             (build_provider(cfg), set(cfg["models"])) for cfg in configs
         ]

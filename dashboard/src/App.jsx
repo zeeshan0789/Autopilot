@@ -13,9 +13,9 @@ import Prompts from "./Prompts.jsx";
 import Signup from "./Signup.jsx";
 import Traces from "./Traces.jsx";
 
-// The admin pages are separate chunks: the browser of a member never downloads them, because
-// nothing below renders them for a member. This only saves a download. The server decides who may
-// see admin data (a member gets 403 on every /api/admin path).
+
+
+
 const AdminUsers = lazy(() => import("./admin/Users.jsx"));
 const AdminInvites = lazy(() => import("./admin/Invites.jsx"));
 const AdminPlatform = lazy(() => import("./admin/Platform.jsx"));
@@ -57,16 +57,16 @@ function AdminArea() {
 
 const DEMO_USER = { id: 0, email: "visitor@autopilot.example", role: "member", daily_request_limit: 50, max_tokens_cap: 1024 };
 
-// A look around with sample data: no login, the data never leaves the browser, writes are refused
+
 function DemoShell() {
   const navigate = useNavigate();
-  // Set before the first render of the children, so that their first requests already get sample data
+
   useState(() => {
     setDemoMode(true);
     return true;
   });
   useEffect(() => {
-    setDemoMode(true); // again after a remount (React strict mode in development)
+    setDemoMode(true);
     return () => setDemoMode(false);
   }, []);
 
@@ -84,7 +84,7 @@ function DemoShell() {
   );
 }
 
-// Shown on the published static site, where login and signup cannot work because no server runs behind it
+
 function DemoOnlyNotice() {
   return (
     <div className="flex min-h-screen items-center justify-center p-6">

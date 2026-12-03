@@ -1,5 +1,5 @@
-// Creates an invite code for a signup. The code is shown once, only its hash is stored.
-// Usage: npm run create-invite -- ["a note about who it is for"]
+
+
 import "dotenv/config";
 import { createDb } from "../db.js";
 import { generateInviteCode, hashInviteCode } from "../keys.js";

@@ -3,10 +3,10 @@ import numpy as np
 from app.cache.embedder import Embedder
 from app.cache.guard import check_guard, is_time_sensitive
 
-# For display only. The real threshold is tuned on a labeled sample in step P2.6.
+
 ILLUSTRATIVE_THRESHOLD = 0.85
 
-# (new prompt, cached prompt, should the cache be allowed to reuse the answer?)
+
 PAIRS = [
     ("Which city is the capital of France?", "What is the capital of France?", True),
     ("I forgot my password, how can I change it?", "How do I reset my password?", True),

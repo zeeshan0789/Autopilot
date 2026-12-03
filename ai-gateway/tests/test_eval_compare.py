@@ -59,7 +59,7 @@ def test_a_clear_gain_is_an_improvement_and_does_not_block():
 
 
 def test_a_noisy_small_drop_is_inconclusive_not_a_regression():
-    # 10 cases got much worse, 10 got better, 40 are unchanged: average -0.05 but within noise
+
     baseline = [1.0] * 10 + [0.3] * 10 + [0.5] * 40
     candidate = [0.0] * 10 + [1.0] * 10 + [0.5] * 40
     result = compare(baseline, candidate)
@@ -70,7 +70,7 @@ def test_a_noisy_small_drop_is_inconclusive_not_a_regression():
 
 
 def test_a_tiny_drop_below_the_minimum_is_ignored():
-    result = compare([1.0] * 60, [1.0] * 59 + [0.0], min_drop=0.05)  # about 1.7 points
+    result = compare([1.0] * 60, [1.0] * 59 + [0.0], min_drop=0.05)
     assert result.verdict == OK
 
 
@@ -97,7 +97,7 @@ def test_the_detectable_drop_is_reported_and_depends_on_noise():
 
 def test_categories_and_worst_cases_are_listed():
     candidate = [1.0] * 60
-    candidate[0] = 0.0  # c00 is a "factual" case that got much worse
+    candidate[0] = 0.0
     result = compare([1.0] * 60, candidate)
     assert result.categories["factual"][0] == 30
     assert result.categories["factual"][1] < 0 and result.categories["math"][1] == 0
@@ -130,7 +130,7 @@ def test_a_judge_verdict_adds_its_share():
     result = final_scores(run, {"a": "good", "b": "bad"}, judge_weight=0.3)
     assert result["a"] == pytest.approx(1.0)
     assert result["b"] == pytest.approx(0.7)
-    assert result["c"] == pytest.approx(0.5)  # no verdict, checks only
+    assert result["c"] == pytest.approx(0.5)
 
 
 def test_invalid_cases_get_no_score():

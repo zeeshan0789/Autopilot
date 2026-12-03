@@ -14,7 +14,7 @@ from app.evals.scoring import score_case
 
 _ID = re.compile(r"^gen_(?P<family>[a-z_]+)_d(?P<level>\d)_(?P<index>\d+)$")
 _FIELDS = {f.name for f in dataclasses.fields(CaseResult)}
-TEST_SHARE = 25  # percent of the generated cases that are held out for testing
+TEST_SHARE = 25
 
 
 def parse_case_id(case_id: str) -> tuple:
@@ -33,7 +33,7 @@ def split_of(case_id: str) -> str:
     return "test" if bucket < TEST_SHARE else "train"
 
 
-# ---------- Storage ----------
+
 
 
 def append_outcome(path, model: str, result: CaseResult) -> None:
@@ -65,7 +65,7 @@ def pending_cases(cases: list[EvalCase], outcomes: dict, model: str) -> list[Eva
     return [c for c in cases if (c.id, model) not in outcomes]
 
 
-# ---------- Numbers ----------
+
 
 
 def outcome_cost(model: str, result: CaseResult) -> float | None:
@@ -85,7 +85,7 @@ def _mean(values):
 class ModelStats:
     model: str
     cases: int
-    pass_rate: float | None  # share of cases where every check passed
+    pass_rate: float | None
     mean_score: float | None
     avg_latency_ms: float | None
     avg_tokens: float | None
@@ -135,10 +135,10 @@ def family_matrix(cases: list[EvalCase], outcomes: dict, models: list[str]) -> d
 
 @dataclass
 class OracleResult:
-    cases: int  # cases that every model answered
+    cases: int
     oracle_pass_rate: float | None
     oracle_avg_cost_usd: float | None
-    chosen: dict = field(default_factory=dict)  # model -> how often the oracle picks it
+    chosen: dict = field(default_factory=dict)
     strongest_pass_rate: float | None = None
     strongest_avg_cost_usd: float | None = None
     cheapest_pass_rate: float | None = None

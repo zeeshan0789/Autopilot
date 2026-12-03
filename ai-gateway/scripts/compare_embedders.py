@@ -21,7 +21,7 @@ def main() -> None:
     texts = [prompt_text(c.messages) for c in cases]
     print(f"{len(texts)} prompts")
 
-    torch_vectors = np.array([Embedder(backend="torch").encode(t) for t in texts[:1]])  # loads the model once below
+    torch_vectors = np.array([Embedder(backend="torch").encode(t) for t in texts[:1]])
     torch_embedder, onnx_embedder = Embedder(backend="torch"), Embedder(backend="onnx")
     torch_vectors = np.array([torch_embedder.encode(t) for t in texts])
     onnx_vectors = np.array([onnx_embedder.encode(t) for t in texts])

@@ -105,7 +105,7 @@ def test_record_trace_swallows_database_errors(monkeypatch):
             return False
 
     monkeypatch.setattr("app.core.tracing.SessionLocal", lambda: BrokenSession())
-    # Must not raise
+
     asyncio.run(record_trace(TraceData(request_id="r1", requested_model="m")))
 
 def test_missing_failed_attempts_is_stored_as_sql_null():

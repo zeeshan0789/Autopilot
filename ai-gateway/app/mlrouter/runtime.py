@@ -48,10 +48,10 @@ class RouterSettings:
 
 @dataclass(frozen=True)
 class MlDecision:
-    model: str | None  # the router's pick, None when it declines to pick
-    status: str  # router, novel (unfamiliar prompt), error, unavailable, disabled
-    probability: float | None = None  # predicted chance that the cheapest model passes
-    similarity: float | None = None  # similarity to the nearest training prompt
+    model: str | None
+    status: str
+    probability: float | None = None
+    similarity: float | None = None
 
 
 class MlRouter:
@@ -135,5 +135,5 @@ class MlRuntime:
             return MlDecision(None, "error")
 
 
-# The embedding model is shared with the semantic cache
+
 ml_runtime = MlRuntime(RouterSettings.from_config(load_router_config()), lambda: cache_service.embedder)

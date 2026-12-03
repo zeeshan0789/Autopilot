@@ -41,7 +41,7 @@ class SqlConfig:
     name: str = "sql"
     model: str = "openai/gpt-oss-20b"
     variant: str = "schema_only"
-    repair: bool = False  # on a syntax or execution error, show the error to the model once
+    repair: bool = False
     base_url: str = "http://127.0.0.1:8000"
     delay_seconds: float = 2.0
     retries: int = 3
@@ -54,11 +54,11 @@ class SqlItem:
     level: int
     kind: str
     question: str
-    status: str  # ok, or invalid when no usable reply came back
+    status: str
     answer: str | None
     sql: str | None
     declined: bool
-    exec_kind: str | None  # None when no query ran, otherwise ok, blocked, syntax, execution or timeout
+    exec_kind: str | None
     error: str | None
     match_reason: str | None
     correct: bool

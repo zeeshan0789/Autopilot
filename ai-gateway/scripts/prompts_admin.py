@@ -87,7 +87,7 @@ async def set_weights(args) -> None:
             if number not in known:
                 raise SystemExit(f"'{args.name}' has no version {number}")
         for v in versions:
-            v.weight = weights.get(v.version, 0)  # versions that are not listed get 0
+            v.weight = weights.get(v.version, 0)
         await session.commit()
     print(f"weights of '{args.name}' updated (versions not listed now have weight 0)")
 

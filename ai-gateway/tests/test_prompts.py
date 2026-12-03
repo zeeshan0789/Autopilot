@@ -23,7 +23,7 @@ def user(text):
     return Message(role="user", content=text)
 
 
-# ---------- Choosing a version ----------
+
 
 
 def test_weights_decide_the_share_of_traffic():
@@ -69,7 +69,7 @@ def test_different_users_are_spread_over_the_versions():
     assert served == {1, 2}
 
 
-# ---------- Rendering ----------
+
 
 
 def test_system_prompt_comes_first_and_variables_are_filled():
@@ -91,7 +91,7 @@ def test_user_template_wraps_the_last_user_message():
     caller = [user("first"), Message(role="assistant", content="ok"), user("second")]
     messages = render_messages(ver(1, template="Question: {{input}} ({{tone}})"), caller, {"tone": "kind"})
     assert messages[-1].content == "Question: second (kind)"
-    assert messages[1].content == "first"  # earlier turns are untouched
+    assert messages[1].content == "first"
 
 
 def test_missing_variable_is_a_400():
@@ -111,7 +111,7 @@ def test_values_are_not_expanded_a_second_time():
     assert fill("A {{x}} B", {"x": "{{y}}", "y": "boom"}) == "A {{y}} B"
 
 
-# ---------- The store ----------
+
 
 
 class Clock:

@@ -11,8 +11,8 @@ from app.evals.runner import CaseResult, EvalRun
 class CaseScore:
     id: str
     category: str
-    valid: bool  # False when there is no usable answer (excluded from the averages)
-    score: float | None  # share of passed checks, 0 to 1
+    valid: bool
+    score: float | None
     checks: list = field(default_factory=list)
     reason: str | None = None
 
@@ -34,7 +34,7 @@ def score_case(case: EvalCase, result: CaseResult) -> CaseScore:
 class RunScore:
     name: str
     cases: list
-    results: dict  # case id -> CaseResult
+    results: dict
 
     @property
     def valid(self) -> list:

@@ -21,7 +21,7 @@ TOKEN_MIN_EXTRA = 100
 @dataclass(frozen=True)
 class Finding:
     kind: str
-    role: str  # cause (likely contributed), context (unusual, not conclusive) or info
+    role: str
     message: str
     evidence: dict = field(default_factory=dict)
 
@@ -61,7 +61,7 @@ class Diagnosis:
 
 
 def _refused(answer: str) -> bool:
-    from app.cache.service import looks_like_refusal  # imported here to keep this module light
+    from app.cache.service import looks_like_refusal
 
     return looks_like_refusal(answer)
 
@@ -95,7 +95,7 @@ def diagnose(
     def add(kind, role, message, **evidence):
         findings.append(Finding(kind, role, message, evidence))
 
-    # The answer itself
+
     if not score.valid:
         add("no_answer", "cause", f"no usable answer was recorded ({result.error or result.status})",
             status=result.status, error=result.error)
@@ -114,7 +114,7 @@ def diagnose(
         elif _refused(answer):
             add("refusal", "cause", "the model refused or declined to answer", answer=answer[:120])
 
-    # Who answered
+
     checked.append("fallback")
     served = result.served_model or (trace or {}).get("served_model")
     fallback_used = bool(result.fallback_used or (trace and trace.get("fallback_used")))
@@ -128,7 +128,7 @@ def diagnose(
         add("retries", "context", f"the request needed {result.attempts} attempts (rate limits or provider errors)",
             attempts=result.attempts)
 
-    # The gateway's own record
+
     routing_cause = False
     if trace is None:
         unchecked += ["cache", "routing", "gateway errors (no trace row found)"]
@@ -156,7 +156,7 @@ def diagnose(
                 ml_pick=trace.get("ml_pick"), ml_prob=trace.get("ml_prob"),
                 ml_similarity=trace.get("ml_similarity"))
 
-    # Compared with a baseline
+
     if baseline is None:
         unchecked.append("model, prompt version, latency and length compared with a baseline")
     else:

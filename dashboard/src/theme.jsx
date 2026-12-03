@@ -38,7 +38,7 @@ export function ThemeProvider({ children }) {
       if (next === "system") localStorage.removeItem(KEY);
       else localStorage.setItem(KEY, next);
     } catch {
-      /* storage can be blocked: the choice then lasts until the page is closed */
+
     }
     setModeState(next);
   }, []);

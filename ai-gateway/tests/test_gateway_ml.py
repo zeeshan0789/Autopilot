@@ -79,7 +79,7 @@ def test_the_rule_policy_still_applies_its_own_rules_after_a_decline(api_key, tr
     r = post(api_key, HARD)
     assert r.headers["x-autopilot-route"] == "ml_novel>analysis"
     assert r.headers["x-autopilot-routed-model"] == "mock-down"
-    assert r.status_code == 200 and traces[0].fallback_used is True  # mock-down failed over to mock
+    assert r.status_code == 200 and traces[0].fallback_used is True
 
 
 def test_a_crashing_router_does_not_fail_the_request(api_key, traces, monkeypatch):
@@ -107,12 +107,12 @@ def test_unavailable_router_means_the_rule_policy_decides(api_key, traces, monke
 def test_auto_is_scored_in_shadow_mode_without_changing_the_route(api_key, traces, monkeypatch):
     runtime = use(monkeypatch, FakeRuntime(MlDecision("strong-model", "router", 0.1, 0.9)))
     r = post(api_key, QUESTION, model="auto")
-    assert r.headers["x-autopilot-route"] == "default"  # the rule policy decided
+    assert r.headers["x-autopilot-route"] == "default"
     assert r.headers["x-autopilot-routed-model"] == "mock"
     assert len(runtime.calls) == 1
     t = traces[0]
     assert (t.policy_rule, t.routed_model) == ("default", "mock")
-    assert (t.ml_pick, t.ml_status) == ("strong-model", "router")  # what it would have picked
+    assert (t.ml_pick, t.ml_status) == ("strong-model", "router")
 
 
 def test_shadow_mode_can_be_switched_off(api_key, traces, monkeypatch):

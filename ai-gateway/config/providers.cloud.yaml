@@ -1,5 +1,5 @@
-# Providers of the free cloud deployment. There is no local Ollama there, so only Groq (and the mock model).
-# A fallback to a model that nobody serves is skipped by the gateway, so the chains below only name served models.
+
+
 providers:
   - name: mock
     type: mock

@@ -11,11 +11,11 @@ client = TestClient(app)
 
 BODY = {"model": "mock", "messages": [{"role": "user", "content": "hello"}]}
 
-# 1000020 ek minute ki bilkul shuruaat hai (1000020 % 60 == 0)
+
 WINDOW_START = 1000020
 
 
-# ---------- Nakli Redis aur nakli ghari ----------
+
 
 
 class FakePipeline:
@@ -81,7 +81,7 @@ def check(limiter, key_id, limit):
     return asyncio.run(limiter.check(key_id, limit))
 
 
-# ---------- Limiter ka asli logic ----------
+
 
 
 def test_allows_up_to_limit_then_blocks(monkeypatch):
@@ -96,7 +96,7 @@ def test_keys_are_independent(monkeypatch):
     for _ in range(3):
         check(limiter, "keyA", 3)
     assert check(limiter, "keyA", 3).allowed is False
-    assert check(limiter, "keyB", 3).allowed is True  # doosri key par asar nahi
+    assert check(limiter, "keyB", 3).allowed is True
 
 
 def test_counter_resets_in_next_minute(monkeypatch):
@@ -105,7 +105,7 @@ def test_counter_resets_in_next_minute(monkeypatch):
         check(limiter, "keyA", 3)
     assert check(limiter, "keyA", 3).allowed is False
 
-    clock.now = WINDOW_START + 61  # agla minute shuru
+    clock.now = WINDOW_START + 61
     assert check(limiter, "keyA", 3).allowed is True
 
 
@@ -119,10 +119,10 @@ def test_retry_after_counts_down_to_next_window(monkeypatch):
 def test_fail_open_when_redis_is_down(monkeypatch):
     limiter, _ = make_limiter(monkeypatch, redis=BrokenRedis())
     result = check(limiter, "keyA", 3)
-    assert result.allowed is True  # Redis girne se gateway band nahi hona chahiye
+    assert result.allowed is True
 
 
-# ---------- HTTP level: 429, headers, aur auth pehle ----------
+
 
 
 def make_key(tmp_path, monkeypatch, limit):
@@ -162,4 +162,4 @@ def test_invalid_key_gets_401_and_uses_no_quota(tmp_path, monkeypatch):
         headers={"Authorization": "Bearer ap-galat-key"},
     )
     assert r.status_code == 401
-    assert fake.store == {}  # auth pehle fail hui, to Redis tak baat gayi hi nahi
+    assert fake.store == {}

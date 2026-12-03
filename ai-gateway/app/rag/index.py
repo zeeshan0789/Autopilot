@@ -13,7 +13,7 @@ from app.rag.chunking import Chunk
 class Hit:
     chunk: Chunk
     score: float
-    rank: int  # 1 is the best
+    rank: int
 
 
 class ChunkIndex:

@@ -31,8 +31,8 @@ _FENCE = re.compile(r"```(?:sql)?\s*(.*?)```", re.IGNORECASE | re.DOTALL)
 
 @dataclass(frozen=True)
 class Extraction:
-    sql: str | None  # a statement found in the reply (it may be a forbidden one: the runner refuses it)
-    declined: bool  # the model answered CANNOT_ANSWER
+    sql: str | None
+    declined: bool
 
 
 def extract_sql(text: str) -> Extraction:
@@ -59,7 +59,7 @@ class QueryResult:
     rows: list | None = None
     columns: int | None = None
     error: str | None = None
-    kind: str | None = None  # blocked, syntax, execution or timeout
+    kind: str | None = None
     truncated: bool = False
 
 
@@ -68,9 +68,9 @@ _BLOCKED_NAME_PREFIXES = ("sqlite_", "pragma_")
 
 def _authorizer(action, arg1, arg2, database, source):
     if action == _READ:
-        # The shop has four real tables and no others. A name that is not one of them is the name of a
-        # common table expression (WITH ...), which can only read those tables itself. The tables that
-        # describe the database (sqlite_master) and the pragma functions are refused.
+
+
+
         name = (arg1 or "").lower()
         return _DENY if name.startswith(_BLOCKED_NAME_PREFIXES) else _OK
     if action == _FUNCTION:

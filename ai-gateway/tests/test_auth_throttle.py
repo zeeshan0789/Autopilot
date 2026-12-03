@@ -63,7 +63,7 @@ def test_redis_down_lets_requests_through():
     run(throttle.record_failure("1.1.1.1"))
     fake.down = True
     assert run(throttle.blocked_for("1.1.1.1")) == 0
-    run(throttle.record_failure("1.1.1.1"))  # does not raise
+    run(throttle.record_failure("1.1.1.1"))
 
 
 def test_a_switched_off_brake_does_nothing():
@@ -97,7 +97,7 @@ def test_wrong_keys_lead_to_429_without_reaching_the_application(monkeypatch):
     client, hits = make_client(monkeypatch)
     for _ in range(3):
         assert client.get("/v1/check", headers={"X-Fail": "1"}).status_code == 401
-    blocked = client.get("/v1/check")  # even a good request from the same address
+    blocked = client.get("/v1/check")
     assert blocked.status_code == 429 and blocked.headers["retry-after"] == "60"
     assert len(hits) == 3
 
