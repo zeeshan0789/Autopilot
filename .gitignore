@@ -10,3 +10,4 @@ data/
 benchmarks/runs/
 benchmarks/judge_cache.jsonl
 benchmarks/sql/shop.db
+dashboard/dist/
