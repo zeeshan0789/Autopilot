@@ -1,5 +1,7 @@
 ﻿import asyncio
 import logging
+from starlette.middleware.cors import CORSMiddleware
+from app.settings import CORS_ORIGINS
 from contextlib import asynccontextmanager
 from app.core.auth_throttle import AuthFailureMiddleware
 from app.core.body_limit import BodyLimitMiddleware
@@ -57,6 +59,30 @@ app = FastAPI(title="Autopilot Gateway", lifespan=lifespan)
 
 app.add_middleware(AuthFailureMiddleware)
 app.add_middleware(BodyLimitMiddleware, max_bytes=MAX_BODY_BYTES)
+
+EXPOSED_HEADERS = [
+    "X-Request-ID",
+    "X-Autopilot-Cache",
+    "X-Autopilot-Provider",
+    "X-Autopilot-Model",
+    "X-Autopilot-Fallback",
+    "X-Autopilot-Route",
+    "X-Autopilot-Routed-Model",
+    "X-Autopilot-Prompt",
+    "X-RateLimit-Limit",
+    "X-RateLimit-Remaining",
+    "X-Quota-Limit",
+    "X-Quota-Remaining",
+    "Retry-After",
+]
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=CORS_ORIGINS,
+    allow_methods=["POST", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type"],
+    expose_headers=EXPOSED_HEADERS,
+    max_age=600,
+)
 
 app.include_router(chat_router)
 

@@ -11,6 +11,7 @@ const PATHS = {
   logout: "M9 4H5v16h4M16 8l4 4-4 4M20 12H9",
   menu: "M4 7h16M4 12h16M4 17h16",
   check: "M5 12l5 5 9-10",
+  console: "M4 5h16v14H4zM8 10l3 2-3 2M13 14h4",  
 };
 
 export function Icon({ name, className = "h-5 w-5" }) {

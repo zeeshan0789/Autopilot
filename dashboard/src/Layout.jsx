@@ -50,6 +50,9 @@ function SidebarContent() {
         <NavItem to={`${base}/keys`} icon="keys">
           API keys
         </NavItem>
+        <NavItem to={`${base}/console`} icon="console">
+          Request console
+        </NavItem>        
       </nav>
 
       {isAdmin && (

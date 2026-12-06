@@ -192,3 +192,57 @@ export async function demoResponse(path, query = {}, delay = 220, now = Date.now
       throw new ApiError(404, "This part is not available in the demo.");
   }
 }
+
+const runs = [];
+
+export function resetDemoRuns() {
+  runs.length = 0;
+}
+
+const normal = (text) => text.trim().toLowerCase();
+const wordsOf = (text) => normal(text).replace(/[^a-z\s]/g, " ").split(/\s+/).filter(Boolean).join(" ");
+const numbersOf = (text) => (text.match(/\d+/g) ?? []).join(",");
+
+function sampleAnswer(prompt) {
+  const sum = /(\d+)\s*(?:plus|\+)\s*(\d+)/i.exec(prompt);
+  if (sum) return String(Number(sum[1]) + Number(sum[2]));
+  if (/capital of france/i.test(prompt)) return "The capital of France is Paris.";
+  return "This is a sample answer. In the real gateway a model writes it.";
+}
+
+export async function simulateRun({ model, prompt, skipCache = false }, wait = true) {
+  const text = normal(prompt);
+  const same = runs.filter((run) => run.model === model);
+  let cache = "miss";
+  if (skipCache) cache = "bypass";
+  else if (same.some((run) => run.text === text)) cache = "hit";
+  else if (same.some((run) => wordsOf(run.text) === wordsOf(text) && numbersOf(run.text) !== numbersOf(text))) cache = "blocked";
+
+  runs.push({ model, text });
+  const number = runs.length;
+  const routed = model === "auto" || model === "smart" ? "openai/gpt-oss-20b" : model;
+  const ms = cache === "hit" ? 12 + ((number * 7) % 13) : 620 + ((number * 131) % 480);
+  if (wait) await new Promise((resolve) => setTimeout(resolve, cache === "hit" ? 150 : 700));
+
+  const headers = new Headers({
+    "x-autopilot-cache": cache,
+    "x-autopilot-model": routed,
+    "x-autopilot-provider": cache === "hit" ? "cache" : "groq",
+    "x-autopilot-fallback": "false",
+    "x-request-id": `demo-${String(number).padStart(5, "0")}`,
+  });
+  if (model === "auto") headers.set("x-autopilot-route", "default");
+  if (model === "smart") headers.set("x-autopilot-route", "ml_router");
+  if (model === "auto" || model === "smart") headers.set("x-autopilot-routed-model", routed);
+
+  const completion = cache === "hit" ? 0 : 12;
+  return {
+    status: 200,
+    headers,
+    ms,
+    body: {
+      choices: [{ message: { role: "assistant", content: sampleAnswer(prompt) } }],
+      usage: { prompt_tokens: 24, completion_tokens: completion, total_tokens: 24 + completion },
+    },
+  };
+}

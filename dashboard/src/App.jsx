@@ -5,6 +5,7 @@ import { AuthContext, useAuth } from "./auth.jsx";
 import { Loading } from "./components.jsx";
 import { DemoContext } from "./demoContext.js";
 import Keys from "./Keys.jsx";
+import RequestConsole from "./Console.jsx";
 import Layout from "./Layout.jsx";
 import Login from "./Login.jsx";
 import { DEMO_ONLY, REPO_URL } from "./mode.js";
@@ -117,9 +118,10 @@ const demoRoutes = (
     <Route path="traces" element={<Traces />} />
     <Route path="prompts" element={<Prompts />} />
     <Route path="keys" element={<Keys />} />
+    <Route path="console" element={<RequestConsole />} />    
     <Route path="*" element={<Navigate to="/demo" replace />} />
   </Route>
-);
+); 
 
 export default function App() {
   if (DEMO_ONLY) {
@@ -150,6 +152,7 @@ export default function App() {
         <Route path="traces" element={<Traces />} />
         <Route path="prompts" element={<Prompts />} />
         <Route path="keys" element={<Keys />} />
+        <Route path="console" element={<RequestConsole />} />
         <Route path="admin" element={<AdminArea />}>
           <Route index element={<Navigate to="/admin/platform" replace />} />
           <Route path="platform" element={<AdminPlatform />} />

@@ -8,10 +8,13 @@ import { int } from "./format.js";
 import { timeAgo } from "./human.js";
 import { powershellSnippet } from "./snippets.js";
 import { useFetch } from "./useFetch.js";
+import { useNavigate } from "react-router-dom";
+import { setConsoleKey } from "./consoleKey.js";
 
 const MEMBER_MAX_PER_MINUTE = 120;
 
 function NewKeyBanner({ created, onDismiss }) {
+  const navigate = useNavigate();  
   return (
     <div className="animate-pop space-y-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 dark:border-amber-800 dark:bg-amber-950/40">
       <div>
@@ -26,6 +29,14 @@ function NewKeyBanner({ created, onDismiss }) {
         <Button variant="secondary" onClick={onDismiss}>
           I have saved it
         </Button>
+        <Button
+          onClick={() => {
+            setConsoleKey(created.key);
+            navigate("/console");
+          }}
+        >
+          Try it in the console
+        </Button>        
       </div>
       <div>
         <p className="mb-2 text-xs text-amber-900 dark:text-amber-200">Use it like this (put your key where it says ap-YOUR-KEY):</p>
