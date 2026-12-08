@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { GATEWAY_URL } from "./api.js";
+import { GATEWAY_URL, fetchWithWake } from "./api.js";
 import { Badge, Button, Card, EmptyState, ErrorBox, cacheTone, inputClass } from "./components.jsx";
 import { Snippet } from "./CopyButton.jsx";
 import { EXAMPLES, MODELS, buildRequest, compareWithEarlier, describeCache, readResult, requestSnippet } from "./console.js";
@@ -10,17 +10,15 @@ import { int } from "./format.js";
 
 async function send(body, key) {
   const started = performance.now();
-  try {
-    const response = await fetch(`${GATEWAY_URL}/v1/chat/completions`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-      body: JSON.stringify(body),
-    });
-    const json = await response.json().catch(() => null);
-    return { status: response.status, headers: response.headers, body: json, ms: Math.round(performance.now() - started) };
-  } catch {
-    return { status: 0, headers: new Headers(), body: null, ms: Math.round(performance.now() - started) };
-  }
+  const response = await fetchWithWake(`${GATEWAY_URL}/v1/chat/completions`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+    body: JSON.stringify(body),
+  });
+  const ms = Math.round(performance.now() - started);
+  if (!response) return { status: 0, headers: new Headers(), body: null, ms };
+  const json = await response.json().catch(() => null);
+  return { status: response.status, headers: response.headers, body: json, ms };
 }
 
 export default function RequestConsole() {

@@ -14,6 +14,7 @@ const { values: options } = parseArgs({
     gateway: { type: "string", default: "http://127.0.0.1:8000" },
     dashboard: { type: "string", default: "http://localhost:5173" },
     throttle: { type: "boolean", default: false },
+    "proxy-check": { type: "boolean", default: false },    
   },
 });
 const { web, gateway, dashboard } = options;
@@ -221,6 +222,21 @@ record("guessed the login code", "repeated wrong passwords end in 429", refused 
 const right = await call(web, "/api/auth/login", { method: "POST", body: { email: A.email, password } });
 record("guessed the login code", "even the right password is refused while the account is blocked", right.status === 429, `status ${right.status}`);
 
+if (options["proxy-check"]) {
+  console.log("waiting a minute so that the login limit starts fresh...");
+  await pause(61_000);
+  let refusedBehindProxy = 0;
+  for (let i = 0; i < 14; i += 1) {
+    const r = await call(web, "/api/auth/login", {
+      method: "POST",
+      body: { email: `nobody-${tag}-${i}@example.com`, password: "wrong-password" },
+      headers: { "X-Forwarded-For": `203.0.113.${i + 1}, 198.51.100.${i + 1}` },
+    });
+    if (r.status === 429) refusedBehindProxy += 1;
+  }
+  record("behind a proxy", "a made up X-Forwarded-For does not dodge the limit per address", refusedBehindProxy > 0, `${refusedBehindProxy} of 14 refused`);
+}
+
 
 const upload = await fetch(web + "/api/keys", {
   method: "POST",
@@ -240,6 +256,7 @@ if (options.throttle) {
   const statusesSeen = [];
   for (let i = 0; i < 26; i += 1) {
     statusesSeen.push((await call(gateway, "/v1/chat/completions", { method: "POST", token: `ap-wrong-${i}`, body: { model: "mock", messages: hi } })).status);
+    statusesSeen.push((await call(gateway, "/v1/chat/completions", { method: "POST", token: `ap-wrong-${i}`, body: { model: "mock", messages: hi }, headers: { "X-Forwarded-For": `203.0.113.${i + 1}` } })).status);    
   }
   record("guessed the login code", "a flood of wrong gateway keys ends in 429", statusesSeen.includes(429), `${statusesSeen.filter((s) => s === 401).length} x 401 then ${statusesSeen.filter((s) => s === 429).length} x 429`);
   console.log("\nThis address is now blocked from the gateway /v1 routes for about 10 minutes (docker compose exec redis redis-cli flushall clears it).");

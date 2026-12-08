@@ -13,6 +13,7 @@ import Overview from "./Overview.jsx";
 import Prompts from "./Prompts.jsx";
 import Signup from "./Signup.jsx";
 import Traces from "./Traces.jsx";
+import WakingBanner from "./WakingBanner.jsx";
 
 
 
@@ -123,7 +124,7 @@ const demoRoutes = (
   </Route>
 ); 
 
-export default function App() {
+function AppRoutes() {
   if (DEMO_ONLY) {
     return (
       <Routes>
@@ -163,5 +164,14 @@ export default function App() {
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+  );
+}
+
+export default function App() {
+  return (
+    <>
+      <WakingBanner />
+      <AppRoutes />
+    </>
   );
 }

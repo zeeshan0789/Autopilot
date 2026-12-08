@@ -77,3 +77,5 @@ AUTH_FAILURES_WINDOW_SECONDS = int(os.environ.get("AUTH_FAILURES_WINDOW_SECONDS"
 TRUSTED_PROXY_HOPS = int(os.environ.get("TRUSTED_PROXY_HOPS", "0"))
 
 CORS_ORIGINS = [origin.strip() for origin in os.environ.get("CORS_ORIGINS", "http://localhost:5173").split(",") if origin.strip()]
+
+DB_CONNECT_TIMEOUT = int(os.environ.get("DB_CONNECT_TIMEOUT", "3"))
