@@ -125,9 +125,9 @@ jobs:
         run: docker compose --profile gateway up -d --build
       - name: Wait for the services
         run: |
-          curl -fsS --retry 60 --retry-delay 5 --retry-connrefused http://127.0.0.1:8000/health
-          curl -fsS --retry 30 --retry-delay 2 --retry-connrefused http://127.0.0.1:3001/api/health
-          curl -fsS --retry 30 --retry-delay 2 --retry-connrefused http://127.0.0.1:5173/ > /dev/null
+          curl -fsS --max-time 10 --retry 60 --retry-delay 5 --retry-all-errors --retry-connrefused http://127.0.0.1:8000/health
+          curl -fsS --max-time 10 --retry 30 --retry-delay 2 --retry-all-errors --retry-connrefused http://127.0.0.1:3001/api/health
+          curl -fsS --max-time 10 --retry 30 --retry-delay 2 --retry-all-errors --retry-connrefused http://127.0.0.1:5173/ > /dev/null
       - name: A request through the gateway with the mock provider
         run: |
           KEY=$(docker compose exec -T gateway python -m scripts.create_key ci 60 | grep -o 'ap-[A-Za-z0-9_-]*' | head -1)
@@ -139,7 +139,8 @@ jobs:
       - name: A request that is far too large is refused
         run: |
           head -c 2000000 /dev/zero | tr '\0' 'x' > big.txt
-          CODE=$(curl -s -o /dev/null -w '%{http_code}' -H "Content-Type: application/json" --data-binary @big.txt http://127.0.0.1:8000/v1/chat/completions)
+          CODE=$(curl -s -o /dev/null -w '%{http_code}' -H "Content-Type: application/json" --data-binary @big.txt http://127.0.0.1:8000/v1/chat/completions || true)
+          echo "status: $CODE"
           test "$CODE" = "413"
       - name: Logs when something failed
         if: failure()
