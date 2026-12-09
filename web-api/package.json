@@ -10,9 +10,11 @@
     "create-user": "node src/scripts/create-user.js",
     "claim-legacy": "node src/scripts/claim-legacy.js",
     "create-invite": "node src/scripts/create-invite.js",
-    "attack": "node scripts/attack.mjs"    
+    "attack": "node scripts/attack.mjs"
   },
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "dependencies": {
     "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",
@@ -21,7 +23,7 @@
     "helmet": "^7.1.0",
     "jsonwebtoken": "^9.0.2",
     "pg": "^8.12.0",
-    "zod": "^3.23.8"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "supertest": "^7.0.0",
