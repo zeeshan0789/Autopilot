@@ -3,7 +3,9 @@ FROM python:3.11-slim
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
-    HF_HOME=/opt/hf
+    EMBEDDER_BACKEND=onnx \
+    FASTEMBED_CACHE_PATH=/opt/fastembed \
+    OMP_NUM_THREADS=1
 
 
 RUN apt-get update \
@@ -13,29 +15,25 @@ RUN apt-get update \
 WORKDIR /app
 
 
-RUN pip install torch --index-url https://download.pytorch.org/whl/cpu
-
-COPY requirements.txt .
-RUN pip install -r requirements.txt
+COPY requirements.cloud.txt .
+RUN pip install -r requirements.cloud.txt
 
 
-RUN python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('sentence-transformers/all-MiniLM-L6-v2')"
+RUN python -c "from fastembed import TextEmbedding; TextEmbedding(model_name='sentence-transformers/all-MiniLM-L6-v2', cache_dir='/opt/fastembed')"
 
 COPY alembic.ini ./
 COPY alembic ./alembic
 COPY app ./app
 COPY config ./config
+
+COPY config/providers.cloud.yaml ./config/providers.yaml
 COPY models ./models
 COPY scripts ./scripts
 
-RUN useradd --create-home appuser && chown -R appuser /opt/hf /app
+RUN useradd --create-home appuser && chown -R appuser /opt/fastembed /app
 USER appuser
 
-ENV HF_HUB_OFFLINE=1
 EXPOSE 8000
 
-HEALTHCHECK --interval=15s --timeout=5s --start-period=120s --retries=5 \
-    CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"
 
-
-CMD ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8000"]
+CMD ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]

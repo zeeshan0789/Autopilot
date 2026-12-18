@@ -61,7 +61,9 @@ services:
 
   gateway:
     profiles: ["gateway"]
-    build: ./ai-gateway
+    build:
+      context: ./ai-gateway
+      dockerfile: Dockerfile.local
     container_name: autopilot-gateway
     env_file: ./ai-gateway/.env
     environment:
