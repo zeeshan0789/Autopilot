@@ -80,7 +80,7 @@ jobs:
         run: |
           VITE_DEMO_ONLY=true npm run build
           test -f dist/_headers
-          test -f dist/_redirects
+          test -f wrangler.json
           test -f dist/theme-init.js
           npm run check:secrets
 

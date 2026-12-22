@@ -29,7 +29,8 @@ describe("the static site", () => {
     expect(existsSync(new URL("../public/theme-init.js", import.meta.url))).toBe(true);
   });
 
-  it("sends every page to the app, so that a refresh on /demo/traces works", () => {
-    expect(read("../public/_redirects")).toContain("/* /index.html 200");
+  it("sends every page to the app through the Worker assets setting, not through a _redirects rule", () => {
+    expect(read("../wrangler.jsonc")).toContain('"not_found_handling": "single-page-application"');
+    expect(existsSync(new URL("../public/_redirects", import.meta.url))).toBe(false);
   });
 });
